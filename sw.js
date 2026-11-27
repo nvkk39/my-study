@@ -1,5 +1,5 @@
 // キャッシュ名を変えると、次回起動時に古いキャッシュが入れ替わります
-const CACHE = 'vocab-v7';
+const CACHE = 'vocab-v8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
