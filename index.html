@@ -254,6 +254,7 @@ function load() {
   if (!(d && Array.isArray(d.cards))) d = { cards: [], settings: {}, log: {} };
   d.settings = Object.assign({ dailyBase: 30, goalName: '', goalDate: '', homeImgOn: false, lang: 'ja' }, d.settings);
   d.log = d.log || {};
+  d.cards.forEach((c) => { if (c.nk === undefined) { c.nk = c.lastQ === 0 ? 1 : 0; c.vg = c.lastQ === 1 ? 1 : 0; } });
   // はじめて開いたとき（まだ何も登録がないとき）だけ、お試しの1枚を入れる。消しても戻らない
   if (!d.settings.seeded && d.cards.length === 0) { d.cards.push(newCard(SEED.word, SEED.meaning, SEED.example, SEED.exampleJa)); }
   d.settings.seeded = true;
@@ -262,7 +263,7 @@ function load() {
 const L = (ja, en) => (db.settings.lang === 'en' ? en : ja);
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast(L('保存に失敗しました（容量不足の可能性）', 'Could not save (storage may be full)')); } }
 const dk = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const todayLog = () => (db.log[dk()] = db.log[dk()] || { reviews: 0, news: 0 });
+const todayLog = () => { const l = (db.log[dk()] = db.log[dk()] || { reviews: 0, news: 0 }); l.triedIds = l.triedIds || []; l.gotIds = l.gotIds || []; return l; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const startOfDayPlus = (days) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).getTime(); };
@@ -324,7 +325,7 @@ function schedule(c, q) {
 }
 const fsz = (t, a, b, c) => (t.length <= 14 ? a : t.length <= 40 ? b : c);
 const fmtNext = (n) => n.minutes ? n.minutes + '分後' : n.interval >= 30 ? Math.round(n.interval / 30) + 'か月後' : n.interval + '日後';
-const statusOf = (c) => c.last == null ? 'new' : c.interval >= 21 ? 'mastered' : 'learning';
+const statusOf = (c) => (c.lastQ === 2 ? 'mastered' : 'learning'); // 覚えた=習得済み、それ以外（未学習・覚えてない・あやふや）=学習中
 
 /* ========== セッション ========== */
 let tab = 'study', session = null;
@@ -340,10 +341,17 @@ function buildQueue() {
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
   return { due: due.length, fresh: fresh.length, ids };
 }
-const weakCards = () => db.cards.filter((c) => c.last != null && (c.lastQ === 0 || c.lastQ === 1 || (c.lastQ == null && c.reps === 0)));
+const weakCards = () => db.cards.filter((c) => statusOf(c) === 'learning');
+/* 復習トレーニング：「覚えてない」「あやふや」を押した回数が多いものほど、先に・何度も出す */
+function reviewQueue() {
+  const w = (c) => 1 + 2 * (c.nk || 0) + (c.vg || 0);
+  const ordered = weakCards().map((c) => ({ id: c.id, w: w(c), k: Math.pow(Math.random(), 1 / w(c)) })).sort((a, b) => b.k - a.k);
+  const pass2 = ordered.filter((x) => x.w >= 4), pass3 = ordered.filter((x) => x.w >= 7);
+  return ordered.concat(pass2, pass3).map((x) => x.id);
+}
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function startSession(mode = 'random') {
-  const ids = mode === 'review' ? shuffle(weakCards().map((c) => c.id)) : buildQueue().ids;
+  const ids = mode === 'review' ? reviewQueue() : buildQueue().ids;
   session = { queue: ids, done: 0, flipped: false, retry: 0, mode }; render();
 }
 function goalInfo() {
@@ -359,7 +367,11 @@ function rate(q) {
   const log = todayLog();
   if (c.last == null) log.news++;
   log.reviews++;
+  if (!log.triedIds.includes(c.id)) log.triedIds.push(c.id);
+  if (q === 2 && !log.gotIds.includes(c.id)) log.gotIds.push(c.id);
+  if (q === 0) c.nk = (c.nk || 0) + 1; else if (q === 1) c.vg = (c.vg || 0) + 1;
   Object.assign(c, schedule(c, q)); c.last = Date.now(); c.lastQ = q;
+  if (q === 2) session.queue = session.queue.filter((x) => x !== c.id);
   if (q > 0) log.done = (log.done || 0) + 1;
   if (q === 0) { session.queue.splice(Math.min(3, session.queue.length), 0, c.id); session.retry++; } else session.done++;
   session.flipped = false; save(); render();
@@ -412,14 +424,14 @@ function renderStudy() {
       ? `<button class="count" id="goalCard"><div class="t">${L(esc(g.name) + 'まで', 'Until ' + esc(g.name))}<small>${g.dateStr}</small></div>${g.days > 0 ? `<div class="n">${g.days}<small>${L('日', g.days === 1 ? 'day' : 'days')}</small></div>` : g.days === 0 ? `<div class="n" style="font-size:40px">${L('今日', 'Today')}</div>` : `<div class="n" style="font-size:22px">${L('おつかれさま', 'Well done')}</div>`}</button>`
       : `<button class="count unset" id="goalCard"><div class="t">${L('目標の日付を設定すると、<br>ここにカウントダウンが出ます', 'Set a goal date to see<br>a countdown here')}</div><span class="go">${icon('chev')}</span></button>`;
     $main.innerHTML = `<div class="tiles" style="margin-top:14px">
-        <div class="tile"><div class="sq"></div><div class="tx"><b>${weak}</b><span>Review</span></div></div>
-        <div class="tile"><div class="bg">${shape('flower', '#F4B9D6')}</div><div class="tx"><b>${q.fresh}</b><span>New</span></div></div>
-        <div class="tile"><div class="cir"></div><div class="tx"><b>${log.reviews}</b><span>Today</span></div></div>
+        <div class="tile"><div class="sq"></div><div class="tx"><b>${weak}</b><span>To learn</span></div></div>
+        <div class="tile"><div class="bg">${shape('flower', '#F4B9D6')}</div><div class="tx"><b>${log.triedIds.length}</b><span>Today</span></div></div>
+        <div class="tile"><div class="cir"></div><div class="tx"><b>${db.cards.length - weak}</b><span>Got it</span></div></div>
       </div>
       <div style="margin-top:6px">
-        <div class="mrow"><div class="tt"><b>${L('ランダムトレーニング', 'Random Training')}</b><small>${q.ids.length ? L('復習と新規をまぜて', 'A mix of review and new') : L('今日の分は完了しました', 'Done for today')}</small></div>
+        <div class="mrow"><div class="tt"><b>${L('ランダムトレーニング', 'Random Training')}</b>${q.ids.length ? '' : `<small>${L('今日の分は完了しました', 'Done for today')}</small>`}</div>
           ${q.ids.length ? `<button class="btn big-start cb pink" id="goRandom">Start ${icon('arrow')}</button>` : `<button class="btn big-start cb pink" id="more">${L('あと5つ', '5 more')}</button>`}</div>
-        <div class="mrow ${weak ? '' : 'off'}"><div class="tt"><b>${L('復習トレーニング', 'Review Training')}</b><small>${weak ? L('忘れた・あやふやのもの', 'Forgotten & unsure ones') : L('いま復習するものはありません', 'Nothing to review right now')}</small></div>
+        <div class="mrow ${weak ? '' : 'off'}"><div class="tt"><b>${L('復習トレーニング', 'Review Training')}</b></div>
           <button class="btn big-start cb mint" id="goReview" ${weak ? '' : 'disabled'}>Start ${icon('arrow')}</button></div>
       </div>
       ${db.settings.homeImgOn ? '<div class="photo" id="photo"></div>' : '<div style="flex:1"></div>'}
@@ -434,7 +446,7 @@ function renderStudy() {
   if (!session.queue.length) {
     $main.innerHTML = `<div class="done"><div class="badge">${shape('flower', '#F7D860')}<span>Nice!</span></div>
       <h1 class="disp" style="margin-bottom:6px">${L('おつかれさま。', 'Well done.')}</h1>
-      <p class="sub">${L(session.done + '枚を学習しました', session.done + (session.done === 1 ? ' card studied' : ' cards studied'))}${session.retry ? L(`（「忘れた」→再出題 ${session.retry}回）`, ` (re-asked ${session.retry}× after “Forgot”)`) : ''}</p>
+      <p class="sub">${L(session.done + '枚を学習しました', session.done + (session.done === 1 ? ' card studied' : ' cards studied'))}${session.retry ? L(`（「覚えてない」→再出題 ${session.retry}回）`, ` (re-asked ${session.retry}× after “Forgot”)`) : ''}</p>
       <button class="btn" id="back" style="margin-top:14px">${L('戻る', 'Back')}</button></div>`;
     document.getElementById('back').onclick = () => { session = null; render(); };
     return;
@@ -463,27 +475,28 @@ function renderStudy() {
         })()}
       </div>
     </div>
-    ${front ? '' : `<div class="rate">${[0, 1, 2].map((q) => `<button class="r${q}" data-q="${q}">${[L('忘れた', 'Forgot'), L('あやふや', 'Unsure'), L('覚えた', 'Got it')][q]}</button>`).join('')}</div>`}`;
+    ${front ? '' : `<div class="rate">${[0, 1, 2].map((q) => `<button class="r${q}" data-q="${q}">${[L('覚えてない', 'Not yet'), L('あやふや', 'Unsure'), L('覚えた', 'Got it')][q]}</button>`).join('')}</div>`}`;
   document.getElementById('quit').onclick = () => { session = null; render(); };
   document.getElementById('flash').onclick = () => { if (!session.flipped) { session.flipped = true; render(); } };
   $main.querySelectorAll('.rate button').forEach((b) => (b.onclick = () => rate(+b.dataset.q)));
 }
 
 /* ========== 単語帳 ========== */
-let listFilter = 'all', listQuery = '';
+let listFilter = 'learning', listQuery = '';
 function renderList() {
-  const labels = { all: L('すべて', 'All'), new: L('新規', 'New'), learning: L('学習中', 'Learning'), mastered: L('習得済み', 'Mastered') };
+  const labels = { learning: L('学習中', 'Learning'), mastered: L('習得済み', 'Mastered') };
+  if (!labels[listFilter]) listFilter = 'learning';
   $main.innerHTML = `<h1 class="disp">${L('一覧', 'List')}<em class="ser" style="font-size:.7em"> — ${db.cards.length} items</em></h1>
     <input type="search" id="q" placeholder="${L('言葉・意味で検索', 'Search')}" value="${esc(listQuery)}">
     <div class="chips">${Object.keys(labels).map((k) => `<button class="chip ${listFilter === k ? 'on' : ''}" data-f="${k}">${labels[k]}</button>`).join('')}</div>
     <div class="list" id="items"></div>`;
   const draw = () => {
     const q = listQuery.toLowerCase();
-    const rows = db.cards.filter((c) => (listFilter === 'all' || statusOf(c) === listFilter) && (!q || c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q))).sort((a, b) => b.added - a.added);
+    const rows = db.cards.filter((c) => statusOf(c) === listFilter && (!q || c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q))).sort((a, b) => b.added - a.added);
     document.getElementById('items').innerHTML = rows.length ? rows.map((c) => {
       const st = statusOf(c);
       return `<div class="item" data-id="${c.id}"><div class="bd"><div class="w">${esc(c.word)}</div><div class="m">${esc(c.meaning) || '　'}</div></div>
-        <span class="b ${st === 'mastered' ? 'ok' : st === 'new' ? 'new' : ''}">${labels[st]}</span></div>`;
+        <span class="b ${st === 'mastered' ? 'ok' : ''}">${labels[st]}</span></div>`;
     }).join('') : `<div class="empty"><p class="sub">${L('該当するものがありません', 'No matches')}</p></div>`;
     document.querySelectorAll('.item').forEach((el) => (el.onclick = () => editDialog(el.dataset.id)));
   };
