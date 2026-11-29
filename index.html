@@ -112,10 +112,14 @@ label.f{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:14p
 .flash .ex .ja{font-size:14px;font-weight:700;color:var(--sub);margin-top:6px;padding-top:8px;border-top:1.5px solid var(--line)}
 .red{color:var(--red)}
 .flash .full{font-family:"Iowan Old Style",Georgia,serif;font-size:20px;margin:26px 0 0;line-height:1.4}
-.flash .note{margin-top:18px;font-size:13px;font-weight:700;color:var(--sub);background:var(--bg);border-radius:14px;padding:8px 14px;white-space:pre-wrap;text-align:left;max-width:100%}
+.flash .note{margin-top:18px;font-size:13px;font-weight:700;color:var(--sub);white-space:pre-wrap;text-align:center;line-height:1.5;max-width:100%}
 details.more{margin-top:14px}details.more>summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--sub);padding:6px 0}
 .flash .word.cz{margin-top:22px;line-height:1.35;letter-spacing:0}
 .flash .pos{display:inline-block;background:var(--bg);border-radius:8px;padding:0 9px;font-size:.7em;margin-right:8px;vertical-align:middle}
+.all{width:100%;text-align:center}.all .word{color:var(--red);font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.1;letter-spacing:-.02em;word-break:break-word;margin:0}.all .meaning{font-weight:800;line-height:1.3;margin:10px 0 0}.all .ex{margin-top:18px;text-align:left;background:var(--bg);border-radius:18px;padding:12px 16px;line-height:1.5}.all .ex .en{font-family:"Iowan Old Style",Georgia,serif;font-size:17px}.all .ex .ja{font-size:14px;font-weight:700;color:var(--sub);margin-top:6px;padding-top:8px;border-top:1.5px solid var(--line)}.all .note{margin-top:14px;font-size:13px;font-weight:700;color:var(--sub);white-space:pre-wrap;text-align:center;line-height:1.5}
+.all .pos{display:inline-block;background:var(--bg);border-radius:8px;padding:0 9px;font-size:.7em;margin-right:8px;vertical-align:middle}
+.meaning,.flash .ex .ja,.flash .note,.item .m,.all .meaning,.all .ex .ja,.all .note{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.flash .ex .ja,.flash .note,.all .ex .ja,.all .note{text-wrap:balance}
 .timer{position:absolute;top:0;left:0;right:0;height:8px;background:rgba(27,27,27,.08)}
 .timer i{display:block;height:100%;background:var(--hot);transform-origin:left;animation:drain var(--sec,5s) linear forwards}
 @keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -409,6 +413,7 @@ let flipTm = null;
 const FLIP_SEC = 5;
 function render() {
   clearTimeout(flipTm);
+  if (tab !== 'study' || session) homePick = null;
   document.querySelectorAll('nav .t').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   const s = streak(), el = document.getElementById('streak');
   el.hidden = !s; el.textContent = s ? (db.settings.lang === 'en' ? s + '-day streak' : s + '日連続') : '';
@@ -422,11 +427,11 @@ function cardBody(c, front) {
           if (cz) {
             const ph = (t) => `${esc(cz.pre)}${t}${esc(cz.post)}`;
             return front
-              ? `${c.exampleJa ? `<p class="meaning" style="font-size:${fsz(c.exampleJa, 26, 20, 16)}px">${esc(c.exampleJa)}</p>` : ''}<p class="word cz" style="font-size:${fsz(c.example, 34, 26, 20)}px">${ph(red(cz.mask))}</p><div class="hint">TAP TO FLIP</div>`
-              : `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px;color:var(--red)">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 26, 20, 16)}px">${c.pos ? `<span class="pos">${esc(c.pos)}</span>` : ''}${esc(c.meaning)}</p><p class="full">${ph(red(cz.hit))}</p>${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}`;
+              ? `${c.exampleJa ? `<p class="meaning" style="font-size:${fsz(c.exampleJa, 26, 20, 16)}px">${jp(c.exampleJa)}</p>` : ''}<p class="word cz" style="font-size:${fsz(c.example, 34, 26, 20)}px">${ph(red(cz.mask))}</p><div class="hint">TAP TO FLIP</div>`
+              : `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px;color:var(--red)">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 26, 20, 16)}px">${c.pos ? `<span class="pos">${esc(c.pos)}</span>` : ''}${jp(c.meaning)}</p><p class="full">${ph(red(cz.hit))}</p>${c.note ? `<div class="note">${jp(c.note)}</div>` : ''}`;
           }
           return front ? `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px">${esc(c.word)}</p><div class="hint">TAP TO FLIP</div>`
-            : `<p class="word small" style="font-size:${fsz(c.word, 24, 18, 15)}px">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 30, 22, 18)}px">${esc(c.meaning) || L('（意味が未入力です）', '(no meaning added)')}</p>${c.example || c.exampleJa ? `<div class="ex">${c.example ? `<div class="en">${esc(c.example)}</div>` : ''}${c.exampleJa ? `<div class="ja">${esc(c.exampleJa)}</div>` : ''}</div>` : ''}${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}`;
+            : `<p class="word small" style="font-size:${fsz(c.word, 24, 18, 15)}px">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 30, 22, 18)}px">${jp(c.meaning) || L('（意味が未入力です）', '(no meaning added)')}</p>${c.example || c.exampleJa ? `<div class="ex">${c.example ? `<div class="en">${esc(c.example)}</div>` : ''}${c.exampleJa ? `<div class="ja">${jp(c.exampleJa)}</div>` : ''}</div>` : ''}${c.note ? `<div class="note">${jp(c.note)}</div>` : ''}`;
         }
 function renderStudy() {
   if (!db.cards.length) {
@@ -508,7 +513,7 @@ function renderList() {
     const rows = db.cards.filter((c) => statusOf(c) === listFilter && (!q || c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q))).sort((a, b) => b.added - a.added);
     document.getElementById('items').innerHTML = rows.length ? rows.map((c) => {
       const st = statusOf(c);
-      return `<div class="item" data-id="${c.id}"><div class="bd"><div class="w">${esc(c.word)}</div><div class="m">${esc(c.meaning) || '　'}</div></div>
+      return `<div class="item" data-id="${c.id}"><div class="bd"><div class="w">${esc(c.word)}</div><div class="m">${jp(c.meaning) || '　'}</div></div>
         <span class="b ${st === 'mastered' ? 'ok' : ''}">${labels[st]}</span></div>`;
     }).join('') : `<div class="empty"><p class="sub">${L('該当するものがありません', 'No matches')}</p></div>`;
     document.querySelectorAll('.item').forEach((el) => (el.onclick = () => cardView(el.dataset.id)));
@@ -518,18 +523,44 @@ function renderList() {
   $main.querySelectorAll('.chip').forEach((b) => (b.onclick = () => { listFilter = b.dataset.f; renderList(); }));
 }
 
+/* 日本語の改行：文節（まとまり）の切れ目でだけ折り返す */
+const JP_SEG = (() => { try { return new Intl.Segmenter('ja', { granularity: 'word' }); } catch (e) { return null; } })();
+function jp(t) {
+  t = String(t == null ? '' : t); if (!t) return '';
+  const segs = JP_SEG ? [...JP_SEG.segment(t)].map((x) => x.segment) : [...t];
+  let out = '', prev = '';
+  segs.forEach((g) => {
+    if (prev) {
+      const last = prev.slice(-1), first = g[0];
+      let brk = false;
+      if (/^[、。，．！？）」』】・ー〜～\s]/.test(first) || /\s$/.test(prev)) brk = false;
+      else if (/[、。，．！？]$/.test(prev)) brk = true;
+      else if (/^[（「『【]/.test(first)) brk = true;
+      else if (/[\u3040-\u309F]/.test(last) && !/[\u3040-\u309F]/.test(first)) brk = true;
+      if (brk) out += '<wbr>';
+    }
+    out += esc(g); prev = g;
+  });
+  return out;
+}
+/* 一覧用：表裏に分けず、1枚に全部のせる */
+function cardAll(c) {
+  const cz = clozeParts(c);
+  const en = c.example ? (cz ? `${esc(cz.pre)}<span class="red">${esc(cz.hit)}</span>${esc(cz.post)}` : esc(c.example)) : '';
+  return `<div class="all"><p class="word" style="font-size:${fsz(c.word, 38, 28, 20)}px">${esc(c.word)}</p>
+    <p class="meaning" style="font-size:${fsz(c.meaning, 22, 18, 15)}px">${c.pos ? `<span class="pos">${esc(c.pos)}</span>` : ''}${jp(c.meaning) || '　'}</p>
+    ${en || c.exampleJa ? `<div class="ex">${en ? `<div class="en">${en}</div>` : ''}${c.exampleJa ? `<div class="ja">${jp(c.exampleJa)}</div>` : ''}</div>` : ''}
+    ${c.note ? `<div class="note">${jp(c.note)}</div>` : ''}</div>`;
+}
 /* 一覧から開く：カードとして表裏を確認する */
 function cardView(id) {
   const c = db.cards.find((x) => x.id === id); if (!c) return;
-  const d = document.getElementById('dlg'); let front = true;
-  const draw = () => {
-    d.innerHTML = `<div class="flash" id="vflash" style="min-height:360px;animation:none">${cardBody(c, front)}${front ? '' : '<div class="hint" style="opacity:.35">TAP TO FLIP</div>'}</div>
-      <div class="row" style="margin-top:16px;justify-content:space-between"><span>${c.base ? '' : `<button class="btn ghost" id="vedit">${L('編集', 'Edit')}</button>`}</span><button class="btn" id="vclose">${L('閉じる', 'Close')}</button></div>`;
-    document.getElementById('vflash').onclick = () => { front = !front; draw(); };
-    document.getElementById('vclose').onclick = () => d.close();
-    const ve = document.getElementById('vedit'); if (ve) ve.onclick = () => editDialog(c.id);
-  };
-  draw(); if (!d.open) d.showModal();
+  const d = document.getElementById('dlg');
+  d.innerHTML = `<div class="flash" style="min-height:0;animation:none;cursor:default;padding:30px 22px 26px;justify-content:flex-start">${cardAll(c)}</div>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><span>${c.base ? '' : `<button class="btn ghost" id="vedit">${L('編集', 'Edit')}</button>`}</span><button class="btn" id="vclose">${L('閉じる', 'Close')}</button></div>`;
+  document.getElementById('vclose').onclick = () => d.close();
+  const ve = document.getElementById('vedit'); if (ve) ve.onclick = () => editDialog(c.id);
+  if (!d.open) d.showModal();
 }
 
 function editDialog(id) {
@@ -839,10 +870,14 @@ async function removeImage(id) {
   if (tab === 'settings') renderSettings();
 }
 async function clearAllImages() { try { await IDB.clear(); } catch (e) {} Object.values(urlCache).forEach((u) => URL.revokeObjectURL(u)); for (const k in urlCache) delete urlCache[k]; imgCache = []; delete db.settings.homeImg; save(); }
+/* ホームの画像：アプリを開くたび・ホームに戻るたびにランダム（同じ画面の再描画では変えない） */
+let homePick = null, lastPickId = null;
+try { lastPickId = localStorage.getItem('vocab.lastimg') || null; } catch (e) {}
 function todayImage() {
   if (!imgCache.length) return null;
-  const h = db.settings.homeImg, keep = h && h.day === dk() && imgCache.find((x) => x.id === h.id); if (keep) return keep;
-  const pick = imgCache[Math.floor(Math.random() * imgCache.length)]; db.settings.homeImg = { day: dk(), id: pick.id }; save(); return pick;
+  const keep = homePick && imgCache.find((x) => x.id === homePick); if (keep) return keep;
+  const pool = imgCache.length > 1 ? imgCache.filter((x) => x.id !== lastPickId) : imgCache;
+  const pick = pool[Math.floor(Math.random() * pool.length)]; homePick = lastPickId = pick.id; try { localStorage.setItem('vocab.lastimg', pick.id); } catch (e) {} return pick;
 }
 const IMG_ICON = '<svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="6"/><circle cx="17" cy="20" r="3.5"/><path d="M8 35l10-9 8 7 6-5 10 8"/></svg>';
 function paintHomePhoto() {
@@ -854,6 +889,10 @@ function paintHomePhoto() {
     document.getElementById('addImg').onclick = () => { tab = 'settings'; render(); window.scrollTo(0, 0); };
   } else { el.classList.remove('empty'); el.innerHTML = `<img src="${urlOf(im)}" alt="" style="object-position:${im.fx}% ${im.fy}%">`; }
 }
+/* アプリを開き直す（バックグラウンドから戻る）たびに、ホームの画像を選び直す */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && db.settings.homeImgOn && tab === 'study' && !session) { homePick = null; paintHomePhoto(); }
+});
 function adjustDialog(id) {
   const im = imgCache.find((x) => x.id === id); if (!im) return;
   const d = document.getElementById('dlg');
