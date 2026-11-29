@@ -72,7 +72,7 @@ label.f{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:14p
 .tile .bg{position:absolute;inset:6%}
 .tile .bg svg{width:100%;height:100%}
 .tile .sq{position:absolute;inset:12%;border-radius:26%;background:var(--mint);transform:rotate(-8deg)}
-.tile .cir{position:absolute;inset:8%;border-radius:50%;background:var(--blue)}
+.tile .cir{position:absolute;inset:8%;border-radius:50%;background:#F7D860}
 .tile .tx{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--on);line-height:1.1}
 .tile .tx b{font-size:30px;font-weight:800}
 .tile .tx span{font-size:12px;font-weight:700;margin-top:2px}
@@ -116,6 +116,9 @@ label.f{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:14p
 details.more{margin-top:14px}details.more>summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--sub);padding:6px 0}
 .flash .word.cz{margin-top:22px;line-height:1.35;letter-spacing:0}
 .flash .pos{display:inline-block;background:var(--bg);border-radius:8px;padding:0 9px;font-size:.7em;margin-right:8px;vertical-align:middle}
+.timer{position:absolute;top:0;left:0;right:0;height:8px;background:rgba(27,27,27,.08)}
+.timer i{display:block;height:100%;background:var(--hot);transform-origin:left;animation:drain var(--sec,5s) linear forwards}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .flash .hint{position:absolute;bottom:18px;left:0;right:0;font-size:12px;font-weight:700;opacity:.55;letter-spacing:.08em}
 .rate{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rate button{font:inherit;border:0;border-radius:28px;padding:18px 4px;cursor:pointer;font-weight:800;font-size:16px;color:var(--on);line-height:1.2}
@@ -252,7 +255,7 @@ function load() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!(d && Array.isArray(d.cards))) d = { cards: [], settings: {}, log: {} };
-  d.settings = Object.assign({ dailyBase: 30, goalName: '', goalDate: '', homeImgOn: false, lang: 'ja' }, d.settings);
+  d.settings = Object.assign({ dailyBase: 30, goalName: '', goalDate: '', homeImgOn: false, lang: 'ja', timerOn: true }, d.settings);
   d.log = d.log || {};
   d.cards.forEach((c) => { if (c.nk === undefined) { c.nk = c.lastQ === 0 ? 1 : 0; c.vg = c.lastQ === 1 ? 1 : 0; } });
   // はじめて開いたとき（まだ何も登録がないとき）だけ、お試しの1枚を入れる。消しても戻らない
@@ -402,7 +405,10 @@ function buildLang() {
 }
 buildLang(); document.documentElement.lang = db.settings.lang || 'ja';
 
+let flipTm = null;
+const FLIP_SEC = 5;
 function render() {
+  clearTimeout(flipTm);
   document.querySelectorAll('nav .t').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   const s = streak(), el = document.getElementById('streak');
   el.hidden = !s; el.textContent = s ? (db.settings.lang === 'en' ? s + '-day streak' : s + '日連続') : '';
@@ -411,6 +417,17 @@ function render() {
 }
 
 /* ========== 学習 ========== */
+function cardBody(c, front) {
+          const cz = clozeParts(c), red = (t) => `<span class="red">${esc(t)}</span>`;
+          if (cz) {
+            const ph = (t) => `${esc(cz.pre)}${t}${esc(cz.post)}`;
+            return front
+              ? `${c.exampleJa ? `<p class="meaning" style="font-size:${fsz(c.exampleJa, 26, 20, 16)}px">${esc(c.exampleJa)}</p>` : ''}<p class="word cz" style="font-size:${fsz(c.example, 34, 26, 20)}px">${ph(red(cz.mask))}</p><div class="hint">TAP TO FLIP</div>`
+              : `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px;color:var(--red)">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 26, 20, 16)}px">${c.pos ? `<span class="pos">${esc(c.pos)}</span>` : ''}${esc(c.meaning)}</p><p class="full">${ph(red(cz.hit))}</p>${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}`;
+          }
+          return front ? `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px">${esc(c.word)}</p><div class="hint">TAP TO FLIP</div>`
+            : `<p class="word small" style="font-size:${fsz(c.word, 24, 18, 15)}px">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 30, 22, 18)}px">${esc(c.meaning) || L('（意味が未入力です）', '(no meaning added)')}</p>${c.example || c.exampleJa ? `<div class="ex">${c.example ? `<div class="en">${esc(c.example)}</div>` : ''}${c.exampleJa ? `<div class="ja">${esc(c.exampleJa)}</div>` : ''}</div>` : ''}${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}`;
+        }
 function renderStudy() {
   if (!db.cards.length) {
     $main.innerHTML = `<div class="empty"><div class="ill">${shape('flower', '#F4B9D6')}</div>
@@ -455,29 +472,25 @@ function renderStudy() {
   const nx = (i) => { const o = db.cards.find((x) => x.id === session.queue[i]); return o ? colorOf(o) : null; };
   const pct = Math.round(session.done / Math.max(1, session.done + session.queue.length) * 100);
   const front = !session.flipped;
+  const timed = front && db.settings.timerOn !== false && session.timedId !== c.id; // 初めて表を見せるときだけ制限時間
   $main.innerHTML = `<div class="sbar"><button class="cbtn" id="quit" aria-label="${L('中断', 'Quit')}">${icon('close')}</button>
       <div class="track"><i style="width:${pct}%"></i></div><span class="cnt">${L('残り' + session.queue.length, session.queue.length + ' left')}</span></div>
     <div class="fw">
       ${session.queue.length > 2 ? `<div class="stack s2"></div>` : ''}
       ${session.queue.length > 1 ? `<div class="stack s1"></div>` : ''}
       <div class="flash" id="flash">
+        ${front && timed ? `<div class="timer"><i style="--sec:${FLIP_SEC}s"></i></div>` : ''}
         <span class="seal">${shape('seal', c.last == null ? '#F4B9D6' : '#A9E2D6')}<span style="color:var(--on)">${c.last == null ? 'NEW' : L('復習', 'Review')}</span></span>
-        ${(() => {
-          const cz = clozeParts(c), red = (t) => `<span class="red">${esc(t)}</span>`;
-          if (cz) {
-            const ph = (t) => `${esc(cz.pre)}${t}${esc(cz.post)}`;
-            return front
-              ? `${c.exampleJa ? `<p class="meaning" style="font-size:${fsz(c.exampleJa, 26, 20, 16)}px">${esc(c.exampleJa)}</p>` : ''}<p class="word cz" style="font-size:${fsz(c.example, 34, 26, 20)}px">${ph(red(cz.mask))}</p><div class="hint">TAP TO FLIP</div>`
-              : `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px;color:var(--red)">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 26, 20, 16)}px">${c.pos ? `<span class="pos">${esc(c.pos)}</span>` : ''}${esc(c.meaning)}</p><p class="full">${ph(red(cz.hit))}</p>${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}`;
-          }
-          return front ? `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px">${esc(c.word)}</p><div class="hint">TAP TO FLIP</div>`
-            : `<p class="word small" style="font-size:${fsz(c.word, 24, 18, 15)}px">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 30, 22, 18)}px">${esc(c.meaning) || L('（意味が未入力です）', '(no meaning added)')}</p>${c.example || c.exampleJa ? `<div class="ex">${c.example ? `<div class="en">${esc(c.example)}</div>` : ''}${c.exampleJa ? `<div class="ja">${esc(c.exampleJa)}</div>` : ''}</div>` : ''}${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}`;
-        })()}
+        ${cardBody(c, front)}${front ? '' : '<div class="hint" style="opacity:.35">TAP TO FLIP</div>'}
       </div>
     </div>
     ${front ? '' : `<div class="rate">${[0, 1, 2].map((q) => `<button class="r${q}" data-q="${q}">${[L('覚えてない', 'Not yet'), L('あやふや', 'Unsure'), L('覚えた', 'Got it')][q]}</button>`).join('')}</div>`}`;
+  if (timed) {
+    session.timedId = c.id;
+    flipTm = setTimeout(() => { if (tab === 'study' && session && session.queue[0] === c.id && !session.flipped) { session.flipped = true; render(); } }, FLIP_SEC * 1000);
+  }
   document.getElementById('quit').onclick = () => { session = null; render(); };
-  document.getElementById('flash').onclick = () => { if (!session.flipped) { session.flipped = true; render(); } };
+  document.getElementById('flash').onclick = () => { session.flipped = !session.flipped; render(); };
   $main.querySelectorAll('.rate button').forEach((b) => (b.onclick = () => rate(+b.dataset.q)));
 }
 
@@ -498,11 +511,25 @@ function renderList() {
       return `<div class="item" data-id="${c.id}"><div class="bd"><div class="w">${esc(c.word)}</div><div class="m">${esc(c.meaning) || '　'}</div></div>
         <span class="b ${st === 'mastered' ? 'ok' : ''}">${labels[st]}</span></div>`;
     }).join('') : `<div class="empty"><p class="sub">${L('該当するものがありません', 'No matches')}</p></div>`;
-    document.querySelectorAll('.item').forEach((el) => (el.onclick = () => editDialog(el.dataset.id)));
+    document.querySelectorAll('.item').forEach((el) => (el.onclick = () => cardView(el.dataset.id)));
   };
   draw();
   document.getElementById('q').oninput = (e) => { listQuery = e.target.value; draw(); };
   $main.querySelectorAll('.chip').forEach((b) => (b.onclick = () => { listFilter = b.dataset.f; renderList(); }));
+}
+
+/* 一覧から開く：カードとして表裏を確認する */
+function cardView(id) {
+  const c = db.cards.find((x) => x.id === id); if (!c) return;
+  const d = document.getElementById('dlg'); let front = true;
+  const draw = () => {
+    d.innerHTML = `<div class="flash" id="vflash" style="min-height:360px;animation:none">${cardBody(c, front)}${front ? '' : '<div class="hint" style="opacity:.35">TAP TO FLIP</div>'}</div>
+      <div class="row" style="margin-top:16px;justify-content:space-between"><span>${c.base ? '' : `<button class="btn ghost" id="vedit">${L('編集', 'Edit')}</button>`}</span><button class="btn" id="vclose">${L('閉じる', 'Close')}</button></div>`;
+    document.getElementById('vflash').onclick = () => { front = !front; draw(); };
+    document.getElementById('vclose').onclick = () => d.close();
+    const ve = document.getElementById('vedit'); if (ve) ve.onclick = () => editDialog(c.id);
+  };
+  draw(); if (!d.open) d.showModal();
 }
 
 function editDialog(id) {
@@ -573,9 +600,9 @@ function renderStats() {
       <div class="axis"><span>${L('14日前', '14 days ago')}</span><span>${L('今日', 'Today')}</span></div>
     </div>
     <div class="grid2">
-      <div class="mini" style="background:var(--yellow)"><span>${L('登録数', 'Total')}</span><b>${db.cards.length}</b></div>
-      <div class="mini" style="background:var(--mint)"><span>${L('習得済み', 'Mastered')}</span><b>${mastered}</b></div>
-      <div class="mini" style="background:var(--blue)"><span>${L('学習中', 'Learning')}</span><b>${learning}</b></div>
+      <div class="mini" style="background:var(--blue)"><span>${L('登録数', 'Total')}</span><b>${db.cards.length}</b></div>
+      <div class="mini" style="background:#F7D860"><span>${L('習得済み', 'Mastered')}</span><b>${mastered}</b></div>
+      <div class="mini" style="background:#7FD1BE"><span>${L('学習中', 'Learning')}</span><b>${learning}</b></div>
       <div class="mini" style="background:var(--peach)"><span>${L('累計の学習回数', 'All-time reviews')}</span><b>${total}</b></div>
     </div>`;
   $main.querySelectorAll('.dayb').forEach((b) => (b.onclick = () => { statDay = b.dataset.d; renderStats(); }));
@@ -594,6 +621,9 @@ function renderSettings() {
       <div class="row" style="margin-top:14px"><button class="btn ghost sm" id="goalClear">${L('クリア', 'Clear')}</button></div>
       <p class="note" style="margin:10px 0 0">${L('ホームに「◯◯まで あと◯日」と出ます。', 'Shows a countdown on Home.')}</p>
     </div>
+
+    <h2 class="sec">${L('表の制限時間', 'Time limit')}</h2>
+    <div class="card"><label class="sw"><span><b>${L('表は5秒で裏に切り替える', 'Flip to the back after 5 seconds')}</b></span><input type="checkbox" id="timerOn" ${db.settings.timerOn !== false ? 'checked' : ''}><i></i></label></div>
 
     <h2 class="sec">${L('ホームの画像', 'Home image')}</h2>
     <div class="card">
@@ -629,6 +659,7 @@ function renderSettings() {
   document.getElementById('goalClear').onclick = () => { db.settings.goalName = ''; db.settings.goalDate = ''; save(); renderSettings(); toast(L('クリアしました', 'Cleared')); };
   const pick = () => document.getElementById('imgIn').click();
   const ib = document.getElementById('imgBtn'); if (ib) ib.onclick = pick;
+  document.getElementById('timerOn').onchange = (e) => { db.settings.timerOn = e.target.checked; save(); };
   document.getElementById('imgOn').onchange = (e) => { db.settings.homeImgOn = e.target.checked; save(); renderSettings(); };
   const ia = document.getElementById('imgAdd'); if (ia) ia.onclick = pick;
   const ii = document.getElementById('imgIn'); if (ii) ii.onchange = (e) => { addImages(e.target.files); e.target.value = ''; };
@@ -852,7 +883,7 @@ function adjustDialog(id) {
 document.addEventListener('keydown', (e) => {
   if (tab !== 'study' || !session || !session.queue.length || document.getElementById('dlg').open) return;
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!session.flipped) { session.flipped = true; render(); } }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); session.flipped = !session.flipped; render(); }
   else if (session.flipped && '123'.includes(e.key)) rate(+e.key - 1);
 });
 render();
