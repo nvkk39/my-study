@@ -273,10 +273,18 @@ db = load();
 /* 穴埋め：例文の中の「覚えたいもの」を探して、頭文字＋ハイフンにする */
 function clozeParts(c) {
   if (!c.cloze || !c.example || !c.word) return null;
-  const m = c.example.match(new RegExp(c.word.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'i'));
+  const esc0 = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (c.hit) { const k = c.example.toLowerCase().indexOf(c.hit.toLowerCase()); if (k >= 0) { const hit = c.example.substr(k, c.hit.length); return { pre: c.example.slice(0, k), hit, mask: hit.replace(/\S+/g, (w) => w[0] + '-'.repeat(Math.max(2, w.length - 1))), post: c.example.slice(k + hit.length) }; } }
+  const toks = c.word.trim().split(/\s+/), esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tries = [toks.map(esc), toks.map((t) => esc(t.length > 3 ? t.replace(/[ey]$/i, '') : t))];
+  let m = null;
+  for (const parts of tries) {
+    m = c.example.match(new RegExp('(^|[^\\p{L}])(' + parts.join('\\p{L}*\\s+') + '\\p{L}*)', 'iu'));
+    if (m) break;
+  }
   if (!m) return null;
-  const hit = m[0], mask = hit.replace(/\S+/g, (w) => w[0] + '-'.repeat(Math.max(2, w.length - 1)));
-  return { pre: c.example.slice(0, m.index), hit, mask, post: c.example.slice(m.index + hit.length) };
+  const hit = m[2], at = m.index + m[1].length, mask = hit.replace(/\S+/g, (w) => w[0] + '-'.repeat(Math.max(2, w.length - 1)));
+  return { pre: c.example.slice(0, at), hit, mask, post: c.example.slice(at + hit.length) };
 }
 
 /* ========== 見た目の部品（図形・色・アイコン） ========== */
@@ -848,7 +856,7 @@ async function syncBase() {
     list.forEach((e, i) => {
       const w = String(e.w || '').trim(); if (!w || mine.has(w.toLowerCase())) return;
       const id = key(w); if (ids.has(id)) return; ids.add(id);
-      const f = { word: w, meaning: e.m || '', example: e.e || '', exampleJa: e.j || '', pos: e.p || '', note: e.n || '', cloze: !!(e.e && e.c) };
+      const f = { word: w, meaning: e.m || '', example: e.e || '', exampleJa: e.j || '', pos: e.p || '', note: e.n || '', hit: e.h || '', cloze: !!(e.e && e.c) };
       const c = byId.get(id);
       if (c) { if (Object.keys(f).some((k) => c[k] !== f[k])) { Object.assign(c, f); changed = true; } }
       else { db.cards.push(Object.assign(newCard(w, '', ''), f, { id, base: true, added: t + i })); changed = true; }

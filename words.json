@@ -1,0 +1,1464 @@
+[
+{
+"w": "proceed",
+"p": "動",
+"m": "進む",
+"e": "proceed to the boarding gate",
+"j": "搭乗口に進む",
+"n": "直後に名詞は置けない",
+"c": 1
+},
+{
+"w": "likely",
+"p": "副",
+"m": "おそらく",
+"e": "Who most likely is the woman?",
+"j": "女性はおそらく誰ですか",
+"n": "形　〜しそうだ",
+"c": 1
+},
+{
+"w": "offer",
+"p": "動",
+"m": "申し出る、提供する",
+"e": "What does the man offer to do?",
+"j": "男性は何をすることを申し出ていますか？",
+"n": "名　申し出、オファー",
+"c": 1
+},
+{
+"w": "review",
+"p": "動",
+"m": "検討する、論評する",
+"e": "review a report",
+"j": "報告書に目を通す",
+"n": "名　検討、論評",
+"c": 1
+},
+{
+"w": "charge",
+"p": "動",
+"m": "請求する",
+"e": "We charge $50 for the service.",
+"j": "そのサービスには50ドルを請求します",
+"n": "名　料金、責任",
+"c": 1
+},
+{
+"w": "in charge of X",
+"m": "〜を担当して"
+},
+{
+"w": "firm",
+"p": "名",
+"m": "会社",
+"e": "a family-owned firm",
+"j": "家族経営の会社",
+"c": 1
+},
+{
+"w": "application",
+"p": "名",
+"m": "応募書類、応募、申請",
+"e": "fill out an application",
+"j": "応募書類に記入する",
+"c": 1
+},
+{
+"w": "performance",
+"p": "名",
+"m": "業績、仕事ぶり、性能、公演",
+"e": "an employee's performance",
+"j": "従業員の成績",
+"c": 1
+},
+{
+"w": "pleased",
+"p": "形",
+"m": "喜んで、満足して",
+"e": "We are pleased with the final result.",
+"j": "最終結果に満足している。",
+"n": "be pleased to do〜　〜できて嬉しい　も出る",
+"c": 1
+},
+{
+"w": "state",
+"p": "動",
+"m": "述べる",
+"e": "What is stated about the hotel?",
+"j": "ホテルについて何が述べられていますか？",
+"c": 1
+},
+{
+"w": "session",
+"p": "名",
+"m": "時間、集まり",
+"e": "a Q&A session",
+"j": "質疑応答の時間",
+"c": 1
+},
+{
+"w": "process",
+"p": "動",
+"m": "処理する",
+"e": "process an order",
+"j": "注文を処理する",
+"n": "名　プロセス、過程、処理",
+"c": 1
+},
+{
+"w": "instruction",
+"p": "名",
+"m": "説明書、説明、指示",
+"e": "Please read all the instructions.",
+"j": "説明書を全てお読みください。",
+"c": 1
+},
+{
+"w": "advance",
+"p": "形",
+"m": "先行した、事前の",
+"e": "advance notice",
+"j": "事前の告知",
+"n": "名　進歩、前進",
+"c": 1
+},
+{
+"w": "excellent",
+"p": "形",
+"m": "素晴らしい",
+"e": "excellent service",
+"j": "素晴らしいサービス",
+"c": 1
+},
+{
+"w": "upcoming",
+"p": "形",
+"m": "今度の",
+"e": "prepare for an upcoming event",
+"j": "今度のイベントの準備をする",
+"c": 1
+},
+{
+"w": "transportation",
+"p": "名",
+"m": "輸送手段",
+"e": "use public transportation",
+"j": "公共の交通機関を利用する",
+"c": 1
+},
+{
+"w": "executive",
+"p": "名",
+"m": "重役",
+"e": "a company executive",
+"j": "会社の重役",
+"n": "形　重役の、高級な",
+"c": 1
+},
+{
+"w": "résumé",
+"p": "名",
+"m": "履歴書",
+"e": "send a résumé",
+"j": "履歴書を送る",
+"c": 1
+},
+{
+"w": "introduce",
+"p": "動",
+"m": "導入する、紹介する",
+"e": "introduce a new line of products",
+"j": "新たな商品ラインを導入する",
+"c": 1
+},
+{
+"w": "proposal",
+"p": "名",
+"m": "提案、提案書",
+"e": "review a proposal",
+"j": "提案に目を通す",
+"c": 1
+},
+{
+"w": "supply",
+"p": "名",
+"m": "必需品",
+"e": "office supply",
+"j": "オフィス用品",
+"n": "動　供給する",
+"c": 1
+},
+{
+"w": "enclose",
+"p": "動",
+"m": "同封する、囲む",
+"e": "My résumé is enclosed.",
+"j": "履歴書を同封いたします。",
+"n": "Enclosed is my résuméという倒置形も出る",
+"c": 1
+},
+{
+"w": "warranty",
+"p": "名",
+"m": "保証、保証書",
+"e": "a three-year warranty",
+"j": "3年保証",
+"c": 1
+},
+{
+"w": "appreciate",
+"p": "動",
+"m": "感謝する",
+"e": "I really appreciate your help.",
+"j": "助けて頂いて本当に感謝しています。",
+"c": 1
+},
+{
+"w": "replacement",
+"p": "名",
+"m": "交換、交換品、後任",
+"e": "replacement parts",
+"j": "交換部品",
+"c": 1
+},
+{
+"w": "update",
+"p": "名",
+"m": "最新情報",
+"e": "traffic updates",
+"j": "交通の最新情報",
+"n": "動　更新する",
+"c": 1
+},
+{
+"w": "paid",
+"p": "形",
+"m": "有給の、支払い済みの",
+"e": "paid leave",
+"j": "有給休暇",
+"c": 1
+},
+{
+"w": "rent",
+"p": "名",
+"m": "家賃",
+"e": "a rent increase",
+"j": "家賃の値上げ",
+"c": 1
+},
+{
+"w": "memo",
+"p": "名",
+"m": "社内文書",
+"e": "write a memo",
+"j": "社内文書を書く",
+"n": "memorandumの略。社内文書や社内通達のこと",
+"c": 1
+},
+{
+"w": "luggage",
+"p": "名",
+"m": "旅行かばん、手荷物",
+"e": "shop for luggage",
+"j": "旅行かばんを買いもとめる",
+"n": "不可算名詞",
+"c": 1
+},
+{
+"w": "degree",
+"p": "名",
+"m": "学位、程度、（温度や角度の単位の）度",
+"e": "a degree in journalism",
+"j": "ジャーナリズムの学位",
+"n": "求人広告の最重要語の一つ",
+"c": 1
+},
+{
+"w": "impress",
+"p": "動",
+"m": "感心させる、好印象を与える",
+"e": "We were impressed by your knowledge.",
+"j": "我々はあなたの知識に感心した。",
+"n": "人の心のin(中に)press(刻印する)ほどの強い印象を与えるという意味",
+"c": 1
+},
+{
+"w": "supplier",
+"p": "名",
+"m": "納入業者、供給業者",
+"e": "relationship with suppliers",
+"j": "納入業者との関係",
+"n": "supplierは商品をsupply（供給）する会社",
+"c": 1
+},
+{
+"w": "remind",
+"p": "動",
+"m": "再確認する、念押しする",
+"e": "remind employees about the policy",
+"j": "従業員に規則に関して再確認する",
+"c": 1
+},
+{
+"w": "representative",
+"p": "名",
+"m": "担当者、代表者",
+"e": "a sales representative",
+"j": "営業担当者",
+"n": "語尾が-iveであっても名詞",
+"c": 1
+},
+{
+"w": "property",
+"p": "名",
+"m": "不動産、資産",
+"e": "a property manager",
+"j": "不動産の管理人",
+"c": 1
+},
+{
+"w": "extension",
+"p": "名",
+"m": "内線、延長",
+"e": "Call me at extension 4649.",
+"j": "内線4649にお電話ください。",
+"c": 1
+},
+{
+"w": "highly",
+"p": "副",
+"m": "非常に",
+"e": "a highly successful business",
+"j": "非常に成功しているビジネス",
+"n": "speak highly of　〜をほめる",
+"c": 1
+},
+{
+"w": "assistance",
+"p": "名",
+"m": "支援、援助",
+"e": "Thank you for your assistance.",
+"j": "ご支援ありがとうございます。",
+"c": 1
+},
+{
+"w": "encourage",
+"p": "動",
+"m": "奨励する、促す",
+"e": "Employees are encouraged to attend the event.",
+"j": "従業員がイベントに参加することを奨励します。",
+"c": 1
+},
+{
+"w": "individual",
+"p": "名",
+"m": "個人",
+"e": "each individual in the company",
+"j": "会社の一人一人の個人",
+"c": 1
+},
+{
+"w": "headquarters",
+"p": "名",
+"m": "本社",
+"e": "move the headquarters to Boston",
+"j": "本社をボストンに移転する",
+"c": 1
+},
+{
+"w": "ship",
+"p": "動",
+"m": "出荷する",
+"e": "We are ready to ship your order.",
+"j": "注文を出荷する準備ができました。",
+"n": "名 船、shipment(出荷、出荷物)も頻出",
+"c": 1
+},
+{
+"w": "commercial",
+"p": "形",
+"m": "商業用の、商業的な",
+"e": "commercial building",
+"j": "商業ビル",
+"c": 1
+},
+{
+"w": "intended",
+"p": "形",
+"m": "意図された、向けられた",
+"e": "For whom is the notice intended?",
+"j": "このお知らせは誰に向けられていますか。",
+"c": 1
+},
+{
+"w": "agreement",
+"p": "名",
+"m": "契約（書）、同意（書）、合意",
+"e": "a rental agreement",
+"j": "賃貸契約書",
+"n": "agreement（合意）の中にcontract（法的な契約）があるイメージ",
+"c": 1
+},
+{
+"w": "distribute",
+"p": "動",
+"m": "配布する、流通させる",
+"e": "distribute a document",
+"j": "書類を配布する",
+"c": 1
+},
+{
+"w": "potential",
+"p": "形",
+"m": "見込みがある、潜在的な",
+"e": "potential customers",
+"j": "見込み客",
+"c": 1
+},
+{
+"w": "warehouse",
+"p": "名",
+"m": "倉庫",
+"e": "ship from a warehouse",
+"j": "倉庫から出荷する",
+"c": 1
+},
+{
+"w": "advise",
+"p": "動",
+"m": "勧める、忠告する、助言する",
+"e": "What are listeners advised to do?",
+"j": "聞き手は何をするよう勧められていますか。",
+"n": "Please be advised that SV　〜してください",
+"c": 1
+},
+{
+"w": "council",
+"p": "名",
+"m": "議会",
+"e": "the city council",
+"j": "市議会",
+"c": 1
+},
+{
+"w": "responsible",
+"p": "形",
+"m": "担当している、責任がある",
+"e": "I am responsible for training employees.",
+"j": "私は従業員の研修を担当している。",
+"c": 1
+},
+{
+"w": "reduce",
+"p": "動",
+"m": "（値段を）下げる、減らす",
+"e": "reduce prices",
+"j": "値段を下げる",
+"c": 1
+},
+{
+"w": "manufacturer",
+"p": "名",
+"m": "メーカー、製造業者",
+"e": "a car manufacturer",
+"j": "自動車メーカー",
+"c": 1
+},
+{
+"w": "downtown",
+"p": "形",
+"m": "中心街の",
+"e": "downtown restaurants",
+"j": "中心街のレストラン",
+"n": "副　中心街で、名　中心街",
+"c": 1
+},
+{
+"w": "setting",
+"p": "名",
+"m": "環境",
+"e": "a hotel in a beautiful setting",
+"j": "美しい環境にあるホテル",
+"c": 1
+},
+{
+"w": "admission",
+"p": "名",
+"m": "入場、入場料、入場許可",
+"e": "Admission is free for all members.",
+"j": "メンバーは入場無料です。",
+"c": 1
+},
+{
+"w": "fit",
+"p": "動",
+"m": "合う、入る",
+"e": "The room can fit 50 people.",
+"j": "その部屋には50人が入る",
+"c": 1
+},
+{
+"w": "reference",
+"p": "名",
+"m": "照会先、照会、参照",
+"e": "contact a reference",
+"j": "照会先に連絡を取る",
+"c": 1
+},
+{
+"w": "cafeteria",
+"p": "名",
+"m": "社員食堂",
+"e": "meet in the cafeteria for lunch",
+"j": "昼食のために社員食堂に集まる",
+"c": 1
+},
+{
+"w": "determine",
+"p": "動",
+"m": "決定する、判断する、決心する",
+"e": "determine how to sell the product",
+"j": "製品の売り方を決定する",
+"c": 1
+},
+{
+"w": "expense",
+"p": "名",
+"m": "費用、経費",
+"e": "travel expenses",
+"j": "出張経費",
+"c": 1
+},
+{
+"w": "appear",
+"p": "動",
+"m": "現れる、掲載される、〜のように見える",
+"e": "Where would the article most likely appear?",
+"j": "この記事がもっとも掲載されそうなのはどこですか。",
+"n": "〜のようにも見える　の意味でも出る",
+"c": 1
+},
+{
+"w": "develop",
+"p": "動",
+"m": "（計画等を）作り出す、開発する、（スキルを）高める",
+"e": "develop a plan",
+"j": "計画を作り出す",
+"c": 1
+},
+{
+"w": "reasonable",
+"p": "形",
+"m": "（値段が）手ごろな、妥当な",
+"e": "a reasonable price",
+"j": "手ごろな値段",
+"c": 1
+},
+{
+"w": "regulation",
+"p": "名",
+"m": "規制、規則",
+"e": "under the regulations",
+"j": "規制の下で",
+"c": 1
+},
+{
+"w": "recommendation",
+"p": "名",
+"m": "推薦",
+"e": "a letter of recommendation",
+"j": "推薦状",
+"c": 1
+},
+{
+"w": "claim",
+"p": "名",
+"m": "申し立て、主張、所有権",
+"e": "file a claim",
+"j": "申し立てを行う",
+"n": "メーカーや保険会社、裁判所等に、正式に申請をおこなうこと。\n動　主張する、所有権を主張する",
+"c": 1
+},
+{
+"w": "crew",
+"p": "名",
+"m": "グループ、班、乗員",
+"e": "a repair crew",
+"j": "修理班",
+"c": 1
+},
+{
+"w": "figure",
+"p": "名",
+"m": "数字、人物",
+"e": "sales figures",
+"j": "売上数字",
+"c": 1
+},
+{
+"w": "raise",
+"p": "動",
+"m": "上げる、（お金を）集める、高める",
+"e": "raise money for charity",
+"j": "慈善のためにお金を集める",
+"n": "名　昇給",
+"c": 1
+},
+{
+"w": "balance",
+"p": "名",
+"m": "残金、残額、バランス",
+"e": "an account balance",
+"j": "口座残高",
+"c": 1
+},
+{
+"w": "specific",
+"p": "形",
+"m": "具体的な、特定の",
+"e": "a specific example",
+"j": "具体的な例",
+"c": 1
+},
+{
+"w": "helpful",
+"p": "形",
+"m": "役立つ、助けになる",
+"e": "I hope you find this information helpful.",
+"j": "この情報があなたの役に立つことを願っています。",
+"c": 1
+},
+{
+"w": "complaint",
+"p": "名",
+"m": "苦情、クレーム",
+"e": "complaints about the noise",
+"j": "騒音についての苦情",
+"c": 1
+},
+{
+"w": "unique",
+"p": "形",
+"m": "他にはない、独自の、特有の",
+"e": "offer a unique opportunity",
+"j": "他には類を見ない機会を提供する",
+"c": 1
+},
+{
+"w": "concerning",
+"p": "前",
+"m": "〜に関する",
+"e": "any questions concerning the order",
+"j": "注文に関する質問",
+"c": 1
+},
+{
+"w": "landscaping",
+"p": "名",
+"m": "造園",
+"e": "a landscaping company",
+"j": "造園会社",
+"c": 1
+},
+{
+"w": "occasion",
+"p": "名",
+"m": "特別な行事、（何かが起こる）時、好機",
+"e": "a special occasion",
+"j": "特別な行事",
+"c": 1
+},
+{
+"w": "advanced",
+"p": "形",
+"m": "進んだ、上級の、高度な",
+"e": "advanced technology",
+"j": "先端（進んだ）技術",
+"c": 1
+},
+{
+"w": "initial",
+"p": "形",
+"m": "初めの、当初の",
+"e": "attend the initial training session",
+"j": "最初の研修に参加する",
+"c": 1
+},
+{
+"w": "overall",
+"p": "形",
+"m": "全体の",
+"e": "the overall budget",
+"j": "全体の予算",
+"n": "副　全体として",
+"c": 1
+},
+{
+"w": "basis",
+"p": "名",
+"m": "ベース、基準、根拠",
+"e": "pay on a monthly basis",
+"j": "月単位で支払う",
+"c": 1
+},
+{
+"w": "complex",
+"p": "名",
+"m": "複合施設、集合住宅",
+"e": "a sports complex",
+"j": "スポーツの複合施設",
+"n": "形　複雑な",
+"c": 1
+},
+{
+"w": "properly",
+"p": "副",
+"m": "ちゃんと、適切に",
+"e": "properly trained staff",
+"j": "きちんと訓練されたスタッフ",
+"c": 1
+},
+{
+"w": "suitable",
+"p": "形",
+"m": "ふさわしい、適切な",
+"e": "suitable for outdoor use",
+"j": "アウトドア用に適した",
+"c": 1
+},
+{
+"w": "finalize",
+"p": "動",
+"m": "取りまとめる、仕上げる、最終決定する",
+"e": "finalize a contract",
+"j": "契約を取りまとめる",
+"c": 1
+},
+{
+"w": "generous",
+"p": "形",
+"m": "寛大な、気前の良い",
+"e": "a generous donation to a charity",
+"j": "慈善団体への寛大な寄付",
+"c": 1
+},
+{
+"w": "duty",
+"p": "名",
+"m": "任務、職務、関税",
+"e": "main duties of a teacher",
+"j": "教師の主な任務",
+"c": 1
+},
+{
+"w": "earn",
+"p": "動",
+"m": "得る、もたらす",
+"e": "earn the respect of people",
+"j": "人々の尊敬を得る",
+"n": "SVOOの形",
+"c": 1
+},
+{
+"w": "willing",
+"p": "形",
+"m": "〜することを嫌がらない、〜する気がある",
+"e": "I am willing to work overseas.",
+"j": "私は海外で働く意思がある。",
+"c": 1
+},
+{
+"w": "overnight",
+"p": "形",
+"m": "一晩の、翌日配送の",
+"e": "free overnight delivery",
+"j": "無料の翌日配送",
+"n": "副　一晩",
+"c": 1
+},
+{
+"w": "involved",
+"p": "形",
+"m": "関わった",
+"e": "I was not involved with the project.",
+"c": 1,
+"j": "私はそのプロジェクトに関わっていなかった。"
+},
+{
+"w": "shortly",
+"p": "副",
+"m": "じきに、まもなく",
+"e": "The meeting will begin shortly.",
+"j": "会議はじきに始まります。",
+"c": 1
+},
+{
+"w": "grant",
+"p": "名",
+"m": "補助金、助成金",
+"e": "obtain a grant",
+"j": "補助金を得る",
+"n": "動　与える、許可する",
+"c": 1
+},
+{
+"w": "accompany",
+"p": "動",
+"m": "添付する、同行する",
+"e": "The book is accompanied by a CD.",
+"j": "その本にはCDが付いてきます。",
+"c": 1
+},
+{
+"w": "extremely",
+"p": "副",
+"m": "きわめて、非常に",
+"e": "check extremely carefully",
+"j": "非常に丁寧にチェックする",
+"c": 1
+},
+{
+"w": "accurate",
+"p": "形",
+"m": "正確な",
+"e": "accurate sales figures",
+"j": "正確な売り上げの数字",
+"c": 1
+},
+{
+"w": "compete",
+"p": "動",
+"m": "競う",
+"e": "compete with large companies",
+"j": "大会社と競う",
+"c": 1
+},
+{
+"w": "praise",
+"p": "動",
+"m": "ほめる",
+"e": "The team was praised by the CEO.",
+"j": "そのチームはCEOにほめられた。",
+"n": "名　称賛",
+"c": 1
+},
+{
+"w": "explore",
+"p": "動",
+"m": "調査する、探索する",
+"e": "explore the possibility",
+"j": "可能性を探る",
+"c": 1
+},
+{
+"w": "found",
+"p": "動",
+"m": "設立する、創立する",
+"e": "found a company",
+"j": "会社を設立する",
+"c": 1
+},
+{
+"w": "assure",
+"p": "動",
+"m": "保証する、請け合う",
+"e": "assure Tex that he will be promoted",
+"j": "テックスに彼が昇進することを保証する",
+"c": 1
+},
+{
+"w": "crop",
+"p": "名",
+"m": "作物、収穫量",
+"e": "locally grown crops",
+"j": "地元で育てられた作物",
+"c": 1
+},
+{
+"w": "favorable",
+"p": "形",
+"m": "好意的な、有利な",
+"e": "favorable customer reviews",
+"j": "好意的な顧客のレビュー",
+"c": 1
+},
+{
+"w": "guarantee",
+"p": "動",
+"m": "保証する",
+"e": "guarantee same-day delivery",
+"j": "同日配送を保証する",
+"c": 1
+},
+{
+"w": "shuttle",
+"p": "名",
+"m": "定期往復便",
+"e": "free shuttle service",
+"j": "無料の送迎サービス",
+"c": 1
+},
+{
+"w": "occur",
+"p": "動",
+"m": "起こる、発生する、行われる",
+"e": "damage occurred during shipment",
+"j": "配送中に損傷が発生した",
+"c": 1
+},
+{
+"w": "saving",
+"p": "名",
+"m": "値引き、貯蓄、節約",
+"e": "significant savings",
+"j": "大幅な値引き",
+"c": 1
+},
+{
+"w": "locate",
+"p": "動",
+"m": "見つける",
+"e": "I was unable to locate the book.",
+"j": "私はその本を見つけることができなかった。",
+"c": 1
+},
+{
+"w": "preserve",
+"p": "動",
+"m": "保護する、保存する",
+"e": "preserve the environment",
+"j": "環境を保護する",
+"n": "名　保護区",
+"c": 1
+},
+{
+"w": "prove",
+"p": "動",
+"m": "わかる、判明する、証明する",
+"e": "prove to be difficult",
+"j": "難しいとわかる",
+"n": "to不定詞やthat節を取る語法も重要",
+"c": 1
+},
+{
+"w": "labor",
+"p": "名",
+"m": "労働、労働者",
+"e": "labor costs",
+"j": "人件費",
+"c": 1
+},
+{
+"w": "regard",
+"p": "動",
+"m": "みなす、評価する",
+"e": "be widely regarded as",
+"j": "〜と広くみなされる",
+"c": 1
+},
+{
+"w": "identify",
+"p": "動",
+"m": "特定する",
+"e": "identify problems",
+"j": "問題を特定する",
+"c": 1
+},
+{
+"w": "loyal",
+"p": "形",
+"m": "忠実な",
+"e": "loyal customers",
+"j": "常連の顧客",
+"c": 1
+},
+{
+"w": "promising",
+"p": "形",
+"m": "有望な",
+"e": "the most promising applicant",
+"j": "最も有望な候補者",
+"c": 1
+},
+{
+"w": "stress",
+"p": "動",
+"m": "強調する",
+"e": "stress the importance of reading",
+"j": "読書の重要性を強調する",
+"n": "名　ストレス、強調\nstress that SV（SがVすることを強調する）の形も取る。",
+"c": 1
+},
+{
+"w": "commission",
+"p": "動",
+"m": "委託する、委任する",
+"e": "The report was commissioned by Tex Corporation.",
+"j": "その報告書はテックス社からの委託を受けたものだ。",
+"c": 1
+},
+{
+"w": "committed",
+"p": "形",
+"m": "熱心に取り組む、献身的な",
+"e": "We are committed to providing quality service.",
+"j": "当社は質の高いサービスを提供することに熱心に取り組んでいます。",
+"c": 1
+},
+{
+"w": "comparison",
+"p": "名",
+"m": "比較",
+"e": "a cost comparison",
+"j": "コストの比較",
+"c": 1
+},
+{
+"w": "component",
+"p": "名",
+"m": "部品",
+"e": "electronic component",
+"j": "電子部品",
+"c": 1
+},
+{
+"w": "existing",
+"p": "形",
+"m": "従来の、既存の",
+"e": "existing customers",
+"j": "従来の顧客",
+"c": 1
+},
+{
+"w": "prevent",
+"p": "動",
+"m": "防ぐ、阻む",
+"e": "Tex prevented us from entering the room.",
+"j": "テックスは私たちが部屋に入るのを妨げた。",
+"c": 1
+},
+{
+"w": "alike",
+"p": "副",
+"m": "同様に",
+"e": "teachers and students alike",
+"j": "教師も生徒も同様に",
+"n": "形　よく似た",
+"c": 1
+},
+{
+"w": "ease",
+"p": "名",
+"m": "容易さ、たやすさ",
+"e": "ease of use",
+"j": "使いやすさ",
+"n": "動　やわらげる、容易にする",
+"c": 1
+},
+{
+"w": "fairly",
+"p": "副",
+"m": "かなり",
+"e": "fairly common",
+"j": "かなり普通の",
+"c": 1
+},
+{
+"w": "absolutely",
+"p": "副",
+"m": "完全に、間違いなく",
+"e": "absolutely free of charge",
+"j": "完全に無料で",
+"c": 1
+},
+{
+"w": "monitor",
+"p": "動",
+"m": "監視する",
+"e": "monitor the quality of products",
+"j": "製品の品質を監視する",
+"n": "名　（コンピューターの）モニター",
+"c": 1
+},
+{
+"w": "practical",
+"p": "形",
+"m": "実務の、実際の、実用的な",
+"e": "practical experience",
+"j": "実務の経験",
+"c": 1
+},
+{
+"w": "informal",
+"p": "形",
+"m": "非公式の、カジュアルな",
+"e": "an informal survey",
+"j": "非公式の調査",
+"c": 1
+},
+{
+"w": "lean",
+"p": "動",
+"m": "寄りかかる、もたれる",
+"e": "A ladder is leaning against a building.",
+"j": "ハシゴが建物に立てかけられている。",
+"c": 1
+},
+{
+"w": "lid",
+"p": "名",
+"m": "フタ",
+"e": "A man is holding a lid open.",
+"j": "男性がフタを手に持って開けている。",
+"c": 1
+},
+{
+"w": "brick",
+"p": "名",
+"m": "レンガ",
+"e": "He's working beside a brick wall.",
+"j": "彼はレンガの壁のそばで作業をしている。",
+"c": 1
+},
+{
+"w": "kneel",
+"p": "動",
+"m": "ひざをつく",
+"e": "A man is kneeling on the floor.",
+"j": "男性が床にひざをついている。",
+"c": 1
+},
+{
+"w": "be propped up against",
+"m": "〜に立てかけられている",
+"e": "Ladders are propped up against a wall.",
+"j": "ハシゴが壁に立てかけられている。",
+"c": 1,
+"h": "propped up against"
+},
+{
+"w": "fasten",
+"p": "動",
+"m": "結ぶ、留める",
+"e": "A woman is fastening an apron.",
+"j": "女性がエプロンを結んでいる。",
+"c": 1
+},
+{
+"w": "hallway",
+"p": "名",
+"m": "廊下",
+"e": "There are some boxes in the hallway.",
+"j": "廊下に箱がある。",
+"c": 1
+},
+{
+"w": "plaza",
+"p": "名",
+"m": "広場",
+"e": "Some people are walking through a plaza.",
+"j": "数名が広場を通っている。",
+"c": 1
+},
+{
+"w": "protective",
+"p": "形",
+"m": "防護用の",
+"e": "A woman is wearing protective clothing.",
+"j": "女性が防護用の服を着ている。",
+"c": 1
+},
+{
+"w": "scattered",
+"p": "形",
+"m": "散らばっている",
+"e": "Some papers are scattered on a table.",
+"j": "書類がテーブルの上に散らばっている。",
+"c": 1
+},
+{
+"w": "cast a shadow",
+"m": "影を落とす",
+"e": "A ladder is casting a shadow.",
+"j": "ハシゴが影を落としている。",
+"c": 1
+},
+{
+"w": "page through",
+"m": "ページをめくる",
+"e": "He's paging through reading material.",
+"j": "彼は読み物のページをめくっている。",
+"c": 1
+},
+{
+"w": "diner",
+"p": "名",
+"m": "食事客",
+"e": "Diners are seated inside.",
+"j": "食事客が屋内で席についている。",
+"c": 1
+},
+{
+"w": "stack",
+"p": "動",
+"m": "積み重ねる",
+"e": "Some dishes are stacked on a table.",
+"j": "お皿がテーブルの上に積み重なっている。",
+"c": 1
+},
+{
+"w": "drawer",
+"p": "名",
+"m": "引き出し",
+"e": "She's opening a drawer.",
+"j": "彼女は引き出しを開けている。",
+"c": 1
+},
+{
+"w": "remove",
+"p": "動",
+"m": "取り出す、取り外す",
+"e": "She's removing a book from her handbag.",
+"j": "彼女はハンドバッグから本を取り出している。",
+"c": 1
+},
+{
+"w": "cargo",
+"p": "名",
+"m": "貨物、積荷",
+"e": "They're loading some cargo onto a ship.",
+"j": "彼らは貨物を船に積み込んでいる。",
+"c": 1
+},
+{
+"w": "auditorium",
+"p": "名",
+"m": "講堂",
+"e": "Some people are seated in an auditorium.",
+"j": "数名が講堂に座っている。",
+"c": 1
+},
+{
+"w": "railing",
+"p": "名",
+"m": "手すり",
+"e": "He's leaning on a railing.",
+"j": "彼は手すりに寄りかかっている。",
+"c": 1
+},
+{
+"w": "lay out",
+"m": "広げる",
+"e": "A map is laid out on the table.",
+"j": "地図がテーブルの上に広げられている。",
+"c": 1,
+"h": "laid out"
+},
+{
+"w": "wheel",
+"p": "動",
+"m": "（車輪のついたものを）動かす",
+"e": "She's wheeling a cart.",
+"j": "彼女はカートを動かしている。",
+"c": 1
+},
+{
+"w": "lead to",
+"m": "（道などが）〜に通じる、つながる",
+"e": "Some steps lead to a building.",
+"j": "階段が建物に続いている。",
+"c": 1
+},
+{
+"w": "mow",
+"p": "動",
+"m": "刈る",
+"e": "A man is mowing the lawn.",
+"j": "男性が芝生を刈っている。",
+"c": 1
+},
+{
+"w": "fountain",
+"p": "名",
+"m": "噴水、泉",
+"e": "A fountain is spraying water.",
+"j": "噴水が水を噴射している。",
+"c": 1
+},
+{
+"w": "intersection",
+"p": "名",
+"m": "交差点",
+"e": "Some people are waiting at the intersection.",
+"j": "数人が交差点で待っている。",
+"c": 1
+},
+{
+"w": "platform",
+"p": "名",
+"m": "台、プラットフォーム",
+"e": "There are some chairs on the platform.",
+"j": "台の上に数脚の椅子がある。",
+"c": 1
+},
+{
+"w": "dock",
+"p": "名",
+"m": "波止場、埠頭",
+"e": "Some boats are tied to the dock.",
+"j": "船が波止場につながれている。",
+"c": 1
+},
+{
+"w": "exit",
+"p": "動",
+"m": "（場所から）出る",
+"e": "A woman is exiting a vehicle.",
+"j": "女性が乗り物から出ようとしている。",
+"c": 1
+},
+{
+"w": "curb",
+"p": "名",
+"m": "縁石",
+"e": "A car is parked at a curb.",
+"j": "車が縁石に止まっている。",
+"c": 1
+},
+{
+"w": "slanted",
+"p": "形",
+"m": "傾斜した、斜めの",
+"e": "The roof of the house is slanted.",
+"j": "家の屋根が斜めになっている。",
+"c": 1
+},
+{
+"w": "staircase",
+"p": "名",
+"m": "（室内にある手すりのついた）階段",
+"e": "A man is climbing a staircase.",
+"j": "男性が手すりの付いた階段を上っている。",
+"c": 1
+},
+{
+"w": "spectator",
+"p": "名",
+"m": "（スポーツなどの）観客、見物客",
+"e": "There are spectators in the stadium.",
+"j": "スタジアムに観客がいる。",
+"c": 1
+},
+{
+"w": "courtyard",
+"p": "名",
+"m": "中庭",
+"e": "A woman is standing in a courtyard.",
+"j": "女性が中庭に立っている。",
+"c": 1
+},
+{
+"w": "overlook",
+"p": "動",
+"m": "見下ろす位置にある",
+"e": "High-rise buildings overlook the water.",
+"j": "高層ビルから水面が見下ろせる。",
+"c": 1
+},
+{
+"w": "pier",
+"p": "名",
+"m": "桟橋",
+"e": "A boat is sailing past a pier.",
+"j": "船が桟橋を通り過ぎている。",
+"c": 1
+},
+{
+"w": "unattended",
+"p": "形",
+"m": "（担当の）人がいない",
+"e": "The reception desk is unattended.",
+"j": "受付に人がいない。",
+"c": 1
+},
+{
+"w": "awning",
+"p": "名",
+"m": "日よけ",
+"e": "Some people are standing under an awning.",
+"j": "数名が日よけの下に立っている。",
+"c": 1
+},
+{
+"w": "pedestrian",
+"p": "名",
+"m": "歩行者",
+"e": "Pedestrians are crossing the street.",
+"j": "歩行者が道路を渡っている。",
+"c": 1
+},
+{
+"w": "crate",
+"p": "名",
+"m": "（輸送用の）木箱、ケース",
+"e": "Some crates are being transported.",
+"j": "木箱が輸送されているところだ。",
+"c": 1
+},
+{
+"w": "utensil",
+"p": "名",
+"m": "調理器具",
+"e": "She's arranging utensils on a table.",
+"j": "彼女はテーブルに調理器具を並べている。",
+"c": 1
+},
+{
+"w": "station",
+"p": "動",
+"m": "配置する",
+"e": "Some people are stationed at a counter.",
+"j": "数名がカウンターの後ろに配置されている。",
+"c": 1
+},
+{
+"w": "window pane",
+"m": "窓ガラス",
+"e": "Workers are cleaning the window panes.",
+"j": "作業員が窓ガラスを清掃している。",
+"c": 1
+},
+{
+"w": "stroll",
+"p": "動",
+"m": "ぶらぶら歩く",
+"e": "She's strolling along the shore.",
+"j": "彼女は海辺をぶらぶら歩いている。",
+"c": 1
+},
+{
+"w": "lamppost",
+"p": "名",
+"m": "街灯柱",
+"e": "Some lampposts line the street.",
+"j": "街灯柱が通りに並んでいる。",
+"c": 1
+},
+{
+"w": "wheelbarrow",
+"p": "名",
+"m": "（手押しの）一輪車",
+"e": "A man is pushing a wheelbarrow.",
+"j": "男性が一輪車を押している。",
+"c": 1
+},
+{
+"w": "canopy",
+"p": "名",
+"m": "天蓋（四本の柱の上に布製の屋根がついたテント状のもの）",
+"e": "A canopy is shading some merchandise.",
+"j": "天蓋で商品が日陰になっている。",
+"c": 1
+}
+]
