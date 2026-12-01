@@ -145,7 +145,7 @@ details.more{margin-top:14px}details.more>summary{cursor:pointer;font-weight:800
 .item .bd{flex:1;min-width:0}
 .item .w{font-family:"Iowan Old Style",Georgia,serif;font-size:19px;font-weight:600;line-height:1.25}
 .item .m{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .b{font-size:11px;font-weight:800;white-space:nowrap;border-radius:99px;padding:2px 11px;background:#B7E7DB;color:var(--on)}
+.item .b{font-size:11px;font-weight:800;white-space:nowrap;border-radius:99px;padding:2px 11px;background:#7FD1BE;color:var(--on)}
 .item .b.new{background:var(--pink)}
 .item .b.ok{background:var(--yellow)}
 .item .b.new{background:var(--line);color:var(--sub)}
@@ -322,7 +322,7 @@ const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-h
 /* ========== 間隔反復（SM-2 簡易版） ========== */
 function schedule(c, q) {
   const n = { ease: c.ease, interval: c.interval, reps: c.reps, lapses: c.lapses, due: c.due, minutes: 0 };
-  if (q === 0) { n.lapses++; n.reps = 0; n.interval = 0; n.ease = Math.max(1.3, c.ease - 0.2); n.minutes = 10; n.due = Date.now() + 10 * 60000; }
+  if (q === 0) { n.lapses++; n.reps = 0; n.interval = 0; n.ease = Math.max(1.3, c.ease - 0.2); n.minutes = 30; n.due = Date.now() + 30 * 60000; }
   else {
     if (q === 1) { n.interval = Math.max(1, Math.round((c.interval || 1) * 1.2)); n.ease = Math.max(1.3, c.ease - 0.15); }
     else { n.interval = Math.max(1, c.reps === 0 ? 1 : c.reps === 1 ? 3 : Math.round(c.interval * c.ease)); }
@@ -332,7 +332,7 @@ function schedule(c, q) {
 }
 const fsz = (t, a, b, c) => (t.length <= 14 ? a : t.length <= 40 ? b : c);
 const fmtNext = (n) => n.minutes ? n.minutes + '分後' : n.interval >= 30 ? Math.round(n.interval / 30) + 'か月後' : n.interval + '日後';
-const statusOf = (c) => (c.lastQ === 2 ? 'mastered' : 'learning'); // 覚えた=習得済み、それ以外（未学習・覚えてない・あやふや）=学習中
+const statusOf = (c) => (c.lastQ === 2 ? 'mastered' : c.last == null ? 'new' : 'learning'); // 習得済み(覚えた) / 未出題(登録のまま) / 学習中(出題して覚えてない・あやふや)
 
 /* ========== セッション ========== */
 let tab = 'study', session = null;
@@ -348,11 +348,15 @@ function buildQueue() {
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
   return { due: due.length, fresh: fresh.length, ids };
 }
-const weakCards = () => db.cards.filter((c) => statusOf(c) === 'learning');
+const weakCards = () => db.cards.filter((c) => statusOf(c) !== 'mastered'); // あと覚えるもの（未出題＋学習中）
+const learningCards = () => db.cards.filter((c) => statusOf(c) === 'learning'); // 出題して覚えてない・あやふやのもの
 /* 復習トレーニング：「覚えてない」「あやふや」を押した回数が多いものほど、先に・何度も出す */
 function reviewQueue() {
   const w = (c) => 1 + 2 * (c.nk || 0) + (c.vg || 0);
-  const ordered = weakCards().map((c) => ({ id: c.id, w: w(c), k: Math.pow(Math.random(), 1 / w(c)) })).sort((a, b) => b.k - a.k);
+  const now = Date.now();
+  // 直前に答えたものほど出る頻度を下げる（30分かけて元の頻度に戻る）
+  const f = (c) => (c.last ? Math.min(1, Math.max(0.15, (now - c.last) / (30 * 60000))) : 1);
+  const ordered = learningCards().map((c) => { const we = w(c) * f(c); return { id: c.id, w: we, k: Math.pow(Math.random(), 1 / we) }; }).sort((a, b) => b.k - a.k);
   const pass2 = ordered.filter((x) => x.w >= 4), pass3 = ordered.filter((x) => x.w >= 7);
   return ordered.concat(pass2, pass3).map((x) => x.id);
 }
@@ -380,7 +384,7 @@ function rate(q) {
   Object.assign(c, schedule(c, q)); c.last = Date.now(); c.lastQ = q;
   if (q === 2) session.queue = session.queue.filter((x) => x !== c.id);
   if (q > 0) log.done = (log.done || 0) + 1;
-  if (q === 0) { session.queue.splice(Math.min(3, session.queue.length), 0, c.id); session.retry++; } else session.done++;
+  if (q === 0) { session.queue.splice(Math.min(session.queue.length, 7 + Math.floor(Math.random() * 4)), 0, c.id); session.retry++; } else session.done++;
   session.flipped = false; save(); render();
 }
 function streak() {
@@ -440,7 +444,7 @@ function renderStudy() {
     return;
   }
   if (!session) {
-    const q = buildQueue(), log = todayLog(), weak = weakCards().length, g = goalInfo();
+    const q = buildQueue(), log = todayLog(), weak = weakCards().length, lrn = learningCards().length, g = goalInfo();
     $main.className = 'homefx';
     const countdown = g
       ? `<button class="count" id="goalCard"><div class="t">${L(esc(g.name) + 'まで', 'Until ' + esc(g.name))}<small>${g.dateStr}</small></div>${g.days > 0 ? `<div class="n">${g.days}<small>${L('日', g.days === 1 ? 'day' : 'days')}</small></div>` : g.days === 0 ? `<div class="n" style="font-size:40px">${L('今日', 'Today')}</div>` : `<div class="n" style="font-size:22px">${L('おつかれさま', 'Well done')}</div>`}</button>`
@@ -453,8 +457,8 @@ function renderStudy() {
       <div style="margin-top:6px">
         <div class="mrow"><div class="tt"><b>${L('ランダムトレーニング', 'Random Training')}</b>${q.ids.length ? '' : `<small>${L('今日の分は完了しました', 'Done for today')}</small>`}</div>
           ${q.ids.length ? `<button class="btn big-start cb pink" id="goRandom">Start ${icon('arrow')}</button>` : `<button class="btn big-start cb pink" id="more">${L('あと5つ', '5 more')}</button>`}</div>
-        <div class="mrow ${weak ? '' : 'off'}"><div class="tt"><b>${L('復習トレーニング', 'Review Training')}</b></div>
-          <button class="btn big-start cb mint" id="goReview" ${weak ? '' : 'disabled'}>Start ${icon('arrow')}</button></div>
+        <div class="mrow ${lrn ? '' : 'off'}"><div class="tt"><b>${L('復習トレーニング', 'Review Training')}</b></div>
+          <button class="btn big-start cb mint" id="goReview" ${lrn ? '' : 'disabled'}>Start ${icon('arrow')}</button></div>
       </div>
       ${db.settings.homeImgOn ? '<div class="photo" id="photo"></div>' : '<div style="flex:1"></div>'}
       ${countdown}`;
@@ -485,7 +489,7 @@ function renderStudy() {
       ${session.queue.length > 1 ? `<div class="stack s1"></div>` : ''}
       <div class="flash" id="flash">
         ${front && timed ? `<div class="timer"><i style="--sec:${FLIP_SEC}s"></i></div>` : ''}
-        <span class="seal">${shape('seal', c.last == null ? '#F4B9D6' : '#A9E2D6')}<span style="color:var(--on)">${c.last == null ? 'NEW' : L('復習', 'Review')}</span></span>
+        
         ${cardBody(c, front)}${front ? '' : '<div class="hint" style="opacity:.35">TAP TO FLIP</div>'}
       </div>
     </div>
@@ -500,10 +504,10 @@ function renderStudy() {
 }
 
 /* ========== 単語帳 ========== */
-let listFilter = 'learning', listQuery = '';
+let listFilter = null, listQuery = '';
 function renderList() {
-  const labels = { learning: L('学習中', 'Learning'), mastered: L('習得済み', 'Mastered') };
-  if (!labels[listFilter]) listFilter = 'learning';
+  const labels = { new: L('未出題', 'Not asked'), learning: L('学習中', 'Learning'), mastered: L('習得済み', 'Mastered') };
+  if (!labels[listFilter]) listFilter = db.cards.some((c) => statusOf(c) === 'learning') || !db.cards.some((c) => statusOf(c) === 'new') ? 'learning' : 'new';
   $main.innerHTML = `<h1 class="disp">${L('一覧', 'List')}<em class="ser" style="font-size:.7em"> — ${db.cards.length} items</em></h1>
     <input type="search" id="q" placeholder="${L('言葉・意味で検索', 'Search')}" value="${esc(listQuery)}">
     <div class="chips">${Object.keys(labels).map((k) => `<button class="chip ${listFilter === k ? 'on' : ''}" data-f="${k}">${labels[k]}</button>`).join('')}</div>
@@ -514,7 +518,7 @@ function renderList() {
     document.getElementById('items').innerHTML = rows.length ? rows.map((c) => {
       const st = statusOf(c);
       return `<div class="item" data-id="${c.id}"><div class="bd"><div class="w">${esc(c.word)}</div><div class="m">${jp(c.meaning) || '　'}</div></div>
-        <span class="b ${st === 'mastered' ? 'ok' : ''}">${labels[st]}</span></div>`;
+        <span class="b ${st === 'mastered' ? 'ok' : st === 'new' ? 'new' : ''}">${labels[st]}</span></div>`;
     }).join('') : `<div class="empty"><p class="sub">${L('該当するものがありません', 'No matches')}</p></div>`;
     document.querySelectorAll('.item').forEach((el) => (el.onclick = () => cardView(el.dataset.id)));
   };
@@ -615,7 +619,7 @@ function renderStats() {
   const max = Math.max(1, ...days14.map(rev));
   const total = Object.values(db.log).reduce((a, l) => a + (l.reviews || 0), 0);
   const mastered = db.cards.filter((c) => statusOf(c) === 'mastered').length;
-  const learning = db.cards.filter((c) => statusOf(c) === 'learning').length;
+  const learning = db.cards.filter((c) => statusOf(c) === 'learning').length, fresh = db.cards.filter((c) => statusOf(c) === 'new').length;
   const sel = statDay, selD = new Date(sel.replace(/-/g, '/'));
   const selN = (db.log[sel] && db.log[sel].reviews) || 0;
   const wd = db.settings.lang === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['月', '火', '水', '木', '金', '土', '日'];
@@ -634,7 +638,8 @@ function renderStats() {
       <div class="mini" style="background:var(--blue)"><span>${L('登録数', 'Total')}</span><b>${db.cards.length}</b></div>
       <div class="mini" style="background:#F7D860"><span>${L('習得済み', 'Mastered')}</span><b>${mastered}</b></div>
       <div class="mini" style="background:#7FD1BE"><span>${L('学習中', 'Learning')}</span><b>${learning}</b></div>
-      <div class="mini" style="background:var(--peach)"><span>${L('累計の学習回数', 'All-time reviews')}</span><b>${total}</b></div>
+      <div class="mini" style="background:var(--pink)"><span>${L('未出題', 'Not asked')}</span><b>${fresh}</b></div>
+      <div class="mini" style="background:var(--peach);grid-column:1/-1"><span>${L('累計の学習回数', 'All-time reviews')}</span><b>${total}</b></div>
     </div>`;
   $main.querySelectorAll('.dayb').forEach((b) => (b.onclick = () => { statDay = b.dataset.d; renderStats(); }));
 }
