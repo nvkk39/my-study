@@ -337,16 +337,13 @@ const statusOf = (c) => (c.lastQ === 2 ? 'mastered' : c.last == null ? 'new' : '
 /* ========== セッション ========== */
 let tab = 'study', session = null;
 function buildQueue() {
+  // ランダム：全部のカードから、とにかくランダムに「1回の枚数」ぶん。1回の中で同じカードは出さない
+  const n = Math.max(1, db.settings.dailyBase || 30);
+  // 直前に答えたカードは出にくくする（30分かけて元に戻る）。「覚えてない」「あやふや」も、ほかと同じ確率で混ざる
   const now = Date.now();
-  const due = db.cards.filter((c) => c.last != null && c.due <= now).sort((a, b) => a.due - b.due);
-  const log = todayLog();
-  // 1日の基本枚数（復習＋新規）に足りない分を新規で補う。復習が基本枚数を超える日は復習のみ
-  const remainNew = Math.max(0, db.settings.dailyBase + (log.bonus || 0) - (log.done || 0) - due.length);
-  const fresh = db.cards.filter((c) => c.last == null).sort((a, b) => a.added - b.added).slice(0, remainNew);
-  // 復習と新規を混ぜて、毎回ランダムな順番で出す
-  const ids = due.concat(fresh).map((c) => c.id);
-  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  return { due: due.length, fresh: fresh.length, ids };
+  const ids = db.cards.map((c) => { const w = c.last ? Math.min(1, Math.max(0.15, (now - c.last) / (30 * 60000))) : 1; return { id: c.id, k: Math.pow(Math.random(), 1 / w) }; })
+    .sort((x, y) => y.k - x.k).slice(0, n).map((x) => x.id);
+  return { due: 0, fresh: 0, ids };
 }
 const weakCards = () => db.cards.filter((c) => statusOf(c) !== 'mastered'); // あと覚えるもの（未出題＋学習中）
 const learningCards = () => db.cards.filter((c) => statusOf(c) === 'learning'); // 出題して覚えてない・あやふやのもの
@@ -384,7 +381,7 @@ function rate(q) {
   Object.assign(c, schedule(c, q)); c.last = Date.now(); c.lastQ = q;
   if (q === 2) session.queue = session.queue.filter((x) => x !== c.id);
   if (q > 0) log.done = (log.done || 0) + 1;
-  if (q === 0) { session.queue.splice(Math.min(session.queue.length, 7 + Math.floor(Math.random() * 4)), 0, c.id); session.retry++; } else session.done++;
+  if (q === 0 && session.mode === 'review') { session.queue.splice(Math.min(session.queue.length, 7 + Math.floor(Math.random() * 4)), 0, c.id); session.retry++; } else session.done++;
   session.flipped = false; save(); render();
 }
 function streak() {
@@ -455,8 +452,8 @@ function renderStudy() {
         <div class="tile"><div class="cir"></div><div class="tx"><b>${db.cards.length - weak}</b><span>Got it</span></div></div>
       </div>
       <div style="margin-top:6px">
-        <div class="mrow"><div class="tt"><b>${L('ランダムトレーニング', 'Random Training')}</b>${q.ids.length ? '' : `<small>${L('今日の分は完了しました', 'Done for today')}</small>`}</div>
-          ${q.ids.length ? `<button class="btn big-start cb pink" id="goRandom">Start ${icon('arrow')}</button>` : `<button class="btn big-start cb pink" id="more">${L('あと5つ', '5 more')}</button>`}</div>
+        <div class="mrow"><div class="tt"><b>${L('ランダムトレーニング', 'Random Training')}</b></div>
+          <button class="btn big-start cb pink" id="goRandom">Start ${icon('arrow')}</button></div>
         <div class="mrow ${lrn ? '' : 'off'}"><div class="tt"><b>${L('復習トレーニング', 'Review Training')}</b></div>
           <button class="btn big-start cb mint" id="goReview" ${lrn ? '' : 'disabled'}>Start ${icon('arrow')}</button></div>
       </div>
@@ -464,7 +461,6 @@ function renderStudy() {
       ${countdown}`;
     const gr = document.getElementById('goRandom'); if (gr) gr.onclick = () => startSession('random');
     const gv = document.getElementById('goReview'); if (gv) gv.onclick = () => startSession('review');
-    const more = document.getElementById('more'); if (more) more.onclick = () => { const l = todayLog(); l.bonus = (l.bonus || 0) + 5; save(); startSession('random'); };
     document.getElementById('goalCard').onclick = () => { tab = 'settings'; render(); window.scrollTo(0, 0); };
     if (db.settings.homeImgOn) paintHomePhoto();
     return;
@@ -647,8 +643,8 @@ function renderStats() {
 /* ========== 設定 ========== */
 function renderSettings() {
   $main.innerHTML = `<h1 class="disp">${L('設定', 'Settings')}</h1>
-    <h2 class="sec" style="margin-top:0">${L('1日の基本枚数', 'Daily base')}</h2>
-    <div class="card"><div class="row"><input type="number" id="npd" min="0" max="500" value="${db.settings.dailyBase}" style="max-width:110px"><span class="note">${L('枚 ／ 日（復習＋新規の合計）', 'cards / day (review + new)')}</span></div></div>
+    <h2 class="sec" style="margin-top:0">${L('ランダムの1回の枚数', 'Random Training size')}</h2>
+    <div class="card"><div class="row"><input type="number" id="npd" min="0" max="500" value="${db.settings.dailyBase}" style="max-width:110px"><span class="note">${L('枚 ／ 1回', 'cards / session')}</span></div></div>
 
     <h2 class="sec">${L('目標のカウントダウン', 'Goal countdown')}</h2>
     <div class="card">
