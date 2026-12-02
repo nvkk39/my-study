@@ -428,7 +428,7 @@ function cardBody(c, front) {
           if (cz) {
             const ph = (t) => `${esc(cz.pre)}${t}${esc(cz.post)}`;
             return front
-              ? `${c.exampleJa ? `<p class="meaning" style="font-size:${fsz(c.exampleJa, 26, 20, 16)}px">${jp(c.exampleJa)}</p>` : ''}<p class="word cz" style="font-size:${fsz(c.example, 34, 26, 20)}px">${ph(red(cz.mask))}</p><div class="hint">TAP TO FLIP</div>`
+              ? `${c.exampleJa ? `<p class="meaning" style="font-size:${fsz(c.exampleJa, 26, 20, 16)}px">${jp(c.exampleJa, redRange(c))}</p>` : ''}<p class="word cz" style="font-size:${fsz(c.example, 34, 26, 20)}px">${ph(red(cz.mask))}</p><div class="hint">TAP TO FLIP</div>`
               : `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px;color:var(--red)">${esc(c.word)}</p><p class="meaning" style="font-size:${fsz(c.meaning, 26, 20, 16)}px">${c.pos ? `<span class="pos">${esc(c.pos)}</span>` : ''}${jp(c.meaning)}</p><p class="full">${ph(red(cz.hit))}</p>${c.note ? `<div class="note">${jp(c.note)}</div>` : ''}`;
           }
           return front ? `<p class="word" style="font-size:${fsz(c.word, 46, 30, 22)}px">${esc(c.word)}</p><div class="hint">TAP TO FLIP</div>`
@@ -525,10 +525,15 @@ function renderList() {
 
 /* 日本語の改行：文節（まとまり）の切れ目でだけ折り返す */
 const JP_SEG = (() => { try { return new Intl.Segmenter('ja', { granularity: 'word' }); } catch (e) { return null; } })();
-function jp(t) {
+function jp(t, hl) {
   t = String(t == null ? '' : t); if (!t) return '';
   const segs = JP_SEG ? [...JP_SEG.segment(t)].map((x) => x.segment) : [...t];
-  let out = '', prev = '';
+  let out = '', prev = '', off = 0;
+  const paint = (g, o) => {
+    if (!hl || o + g.length <= hl.s || o >= hl.e) return esc(g);
+    const a = Math.max(0, hl.s - o), z = Math.min(g.length, hl.e - o);
+    return esc(g.slice(0, a)) + '<span class="red">' + esc(g.slice(a, z)) + '</span>' + esc(g.slice(z));
+  };
   segs.forEach((g) => {
     if (prev) {
       const last = prev.slice(-1), first = g[0];
@@ -539,9 +544,20 @@ function jp(t) {
       else if (/[\u3040-\u309F]/.test(last) && !/[\u3040-\u309F]/.test(first)) brk = true;
       if (brk) out += '<wbr>';
     }
-    out += esc(g); prev = g;
+    out += paint(g, off); prev = g; off += g.length;
   });
   return out;
+}
+/* 穴埋めに対応する日本語（赤にする部分）：データの指定があればそれ、なければ「意味」と一致する部分 */
+function redRange(c) {
+  const j = c.exampleJa || ''; if (!j) return null;
+  let w = c.red && j.includes(c.red) ? c.red : null;
+  if (!w) {
+    const cs = String(c.meaning || '').split(/[、,，]/).map((x) => x.replace(/[（(].*?[）)]/g, '').trim().replace(/^[〜~]/, '')).filter((x) => x && j.includes(x));
+    w = cs.sort((x, y) => y.length - x.length)[0];
+  }
+  if (!w) return null;
+  const i = j.indexOf(w); return { s: i, e: i + w.length };
 }
 /* 一覧用：表裏に分けず、1枚に全部のせる */
 function cardAll(c) {
@@ -549,7 +565,7 @@ function cardAll(c) {
   const en = c.example ? (cz ? `${esc(cz.pre)}<span class="red">${esc(cz.hit)}</span>${esc(cz.post)}` : esc(c.example)) : '';
   return `<div class="all"><p class="word" style="font-size:${fsz(c.word, 38, 28, 20)}px">${esc(c.word)}</p>
     <p class="meaning" style="font-size:${fsz(c.meaning, 22, 18, 15)}px">${c.pos ? `<span class="pos">${esc(c.pos)}</span>` : ''}${jp(c.meaning) || '　'}</p>
-    ${en || c.exampleJa ? `<div class="ex">${en ? `<div class="en">${en}</div>` : ''}${c.exampleJa ? `<div class="ja">${jp(c.exampleJa)}</div>` : ''}</div>` : ''}
+    ${en || c.exampleJa ? `<div class="ex">${en ? `<div class="en">${en}</div>` : ''}${c.exampleJa ? `<div class="ja">${jp(c.exampleJa, cz ? redRange(c) : null)}</div>` : ''}</div>` : ''}
     ${c.note ? `<div class="note">${jp(c.note)}</div>` : ''}</div>`;
 }
 /* 一覧から開く：カードとして表裏を確認する */
@@ -569,10 +585,11 @@ function editDialog(id) {
   d.innerHTML = `<h3>${c ? L('編集', 'Edit') : L('追加', 'Add')}</h3>
     <label class="f">${L('覚えたいもの（単語・フレーズ・文）', 'Word, phrase or sentence')}</label><input type="text" id="fw" autocapitalize="none" autocomplete="off" value="${esc(c?.word)}">
     <label class="f">${L('意味', 'Meaning')}</label><input type="text" id="fm" value="${esc(c?.meaning)}">
-    <details class="more" id="more" ${c && (c.pos || c.example || c.exampleJa || c.note || c.cloze) ? 'open' : ''}><summary>${L('詳細を追加（品詞・フレーズ・備考）', 'More (POS, phrase, note)')}</summary>
+    <details class="more" id="more" ${c && (c.pos || c.example || c.exampleJa || c.note || c.cloze || c.red) ? 'open' : ''}><summary>${L('詳細を追加（品詞・フレーズ・備考）', 'More (POS, phrase, note)')}</summary>
     <label class="f">${L('品詞', 'Part of speech')}</label><input type="text" id="fp" value="${esc(c?.pos)}">
     <label class="f">${L('フレーズ・例文', 'Phrase / example')}</label><textarea id="fe">${esc(c?.example)}</textarea>
     <label class="f">${L('フレーズ・例文の訳', 'Translation')}</label><textarea id="fj">${esc(c?.exampleJa)}</textarea>
+    <label class="f">${L('赤にする部分（訳の中の、答えにあたる言葉）', 'Part to show in red (in the translation)')}</label><input type="text" id="fr" value="${esc(c?.red)}" placeholder="${L('空なら、意味から自動で探します', 'Leave empty to auto-detect from the meaning')}">
     <label class="f" style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="fz" ${c?.cloze ? 'checked' : ''} style="width:20px;height:20px;margin:0">${L('穴埋めカードにする', 'Fill-in-the-blank card')}</label>
     <label class="f">${L('備考', 'Note')}</label><textarea id="fn">${esc(c?.note)}</textarea></details>
     <div class="row" style="margin-top:20px;justify-content:space-between">
@@ -595,8 +612,8 @@ function editDialog(id) {
   document.getElementById('ok').onclick = () => {
     const w = val('fw').trim(); if (!w) return toast(L('覚えたいものを入力してください', 'Please enter something to remember'));
     if (!c && db.cards.some((x) => x.word.toLowerCase() === w.toLowerCase())) return toast(L('すでに登録されています', 'Already added'));
-    if (c) Object.assign(c, { word: w, meaning: val('fm').trim(), example: val('fe').trim(), exampleJa: val('fj').trim(), pos: val('fp').trim(), note: val('fn').trim(), cloze: document.getElementById('fz').checked });
-    else db.cards.push(newCard(w, val('fm'), val('fe'), val('fj'), val('fp'), document.getElementById('fz').checked, val('fn')));
+    if (c) Object.assign(c, { word: w, meaning: val('fm').trim(), example: val('fe').trim(), exampleJa: val('fj').trim(), pos: val('fp').trim(), note: val('fn').trim(), red: val('fr').trim(), cloze: document.getElementById('fz').checked });
+    else db.cards.push(Object.assign(newCard(w, val('fm'), val('fe'), val('fj'), val('fp'), document.getElementById('fz').checked, val('fn')), { red: val('fr').trim() }));
     save(); d.close(); toast(c ? L('更新しました', 'Updated') : L('追加しました', 'Added')); render();
   };
   const del = document.getElementById('del');
@@ -940,7 +957,7 @@ async function syncBase() {
     list.forEach((e, i) => {
       const w = String(e.w || '').trim(); if (!w || mine.has(w.toLowerCase())) return;
       const id = key(w); if (ids.has(id)) return; ids.add(id);
-      const f = { word: w, meaning: e.m || '', example: e.e || '', exampleJa: e.j || '', pos: e.p || '', note: e.n || '', hit: e.h || '', cloze: !!(e.e && e.c) };
+      const f = { word: w, meaning: e.m || '', example: e.e || '', exampleJa: e.j || '', pos: e.p || '', note: e.n || '', hit: e.h || '', red: e.r || '', cloze: !!(e.e && e.c) };
       const c = byId.get(id);
       if (c) { if (Object.keys(f).some((k) => c[k] !== f[k])) { Object.assign(c, f); changed = true; } }
       else { db.cards.push(Object.assign(newCard(w, '', ''), f, { id, base: true, added: t + i })); changed = true; }
